@@ -62,7 +62,7 @@ amounts already recorded in payroll runs.
 
 ## Correcting a payroll import
 
-Use `get_employment_payroll_import` to read the saved external ID, last payday
+Use `get_employment_payroll_import` to read the saved payroll ID, last external payday
 and opening figures. To amend them, call `amend_employment_payroll_import` with
 the business ID, employment ID and a `changes` object. For an ID typo, send
 only the corrected string, for example `{"payroll_id":"00024"}`. For an NI

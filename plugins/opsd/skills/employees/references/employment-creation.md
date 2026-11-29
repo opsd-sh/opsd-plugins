@@ -28,8 +28,16 @@ Supply all of these fields:
   `not_applicable` declaration. Deductions are not yet supported; do not use
   `not_applicable` as a fallback when a loan applies or the answer is unknown.
 - For a new job, supply `starter_information` using one of the forms below.
-- For a continuing job, supply `payroll_import` with the exact payroll ID
-  (preserve leading zeros), tax year, and date of the last payday included in
+- For a continuing job, ask whether the employer has the payroll ID previously
+  reported for this job. If they do, send it exactly as supplied in
+  `payroll_import.payroll_id`, including leading zeros. If the previous payroll
+  used no ID or the employer cannot find it, set `payroll_import.generate_payroll_id`
+  to `true` and omit `payroll_id`. Explain that Opsd will assign an ID and
+  report the change on the first FPS. An unanswered question needs clarification.
+- For either import choice, generate a fresh UUID for this intended import
+  before the first call. Supply it as `payroll_import.idempotency_key` and keep
+  it with the original arguments for retries. The agent supplies the key.
+- Supply the tax year and date of the last payday included in
   the old software's accepted figures for this employment. Use the current
   tax code and basis. For cumulative PAYE, enter applicable earlier-job pay
   and tax separately. Enter this employment's gross pay, taxable pay, income
@@ -82,10 +90,16 @@ its returned tax code, basis and applicable previous-job amounts; do not compute
 or override them yourself. Evidence totals and the resolved previous-job amounts
 can differ when the P45 is from an earlier tax year.
 
-Repeated new-starter calls create separate employments. An import preserves one payroll ID per PAYE scheme. After an uncertain outcome, look up the employment by scheme and payroll ID before retrying.
-After a timeout or another uncertain creation outcome, investigate with Read
-access when available. A matching employee and scheme alone does not prove that
-the call succeeded: multiple jobs are allowed. Explain unresolved uncertainty
+If an import response is lost, retry with the same key and exactly the original
+inputs. Opserver returns the original employment ID and payroll ID. On a key
+conflict, inspect the original request and explain the conflict. A fresh key
+is for a separate intended job. If the original key is unavailable, use Read
+access to check the employment when possible. If the outcome is still uncertain,
+tell the employer and stop before creating another job.
+
+Repeated new-starter calls can create separate employments. After an uncertain
+new-starter outcome, investigate with Read access when available. The same
+employee can have multiple jobs under one scheme. Explain unresolved uncertainty
 and ask before another attempt. A clear validation rejection can be corrected.
 
 If employee creation succeeds but employment creation fails, report the created
@@ -93,7 +107,8 @@ person and retain their ID. Do not recreate them on retry. A closing tax year,
 an unconfigured scheme or incompatible NI category can block creation; explain
 the returned error without changing other records to bypass it.
 
-Return the new employment ID and its employee, scheme and schedule. Creation
+Return the new employment ID and its employee, scheme and schedule. For an
+import, also give the employer the payroll ID Opsd will report. Creation
 does not enable billing, create a pay run, add the job to existing drafts or
 submit anything to HMRC. For changes to an existing job, follow
 [employment updates](employment-updates.md). For a received HMRC notice, use
