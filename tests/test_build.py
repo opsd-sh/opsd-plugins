@@ -26,7 +26,8 @@ class PackageTests(unittest.TestCase):
         # Use a clean fixture so local caches and excluded files cannot change
         # the expected package contents or require writes to the real checkout.
         for name in (
-            ".codex-plugin/plugin.json", ".mcp.json", "skills/businesses/SKILL.md",
+            ".codex-plugin/plugin.json", ".claude-plugin/plugin.json", ".mcp.json", "README.md", "LICENSE",
+            "skills/businesses/SKILL.md", "skills/businesses/references/practice-creation.md",
             "skills/members/SKILL.md", "skills/billing/SKILL.md",
             "skills/payroll-setup/SKILL.md",
             "skills/employees/SKILL.md",
@@ -36,9 +37,9 @@ class PackageTests(unittest.TestCase):
             destination = self.source / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / packager.PLUGIN_PATH / name, destination)
-        marketplace = repo / packager.MARKETPLACE_PATH
-        marketplace.parent.mkdir(parents=True)
-        shutil.copy2(ROOT / packager.MARKETPLACE_PATH, marketplace)
+        for path in (packager.MARKETPLACE_PATH, packager.CLAUDE_MARKETPLACE_PATH):
+            (repo / path).parent.mkdir(parents=True)
+            shutil.copy2(ROOT / path, repo / path)
         shutil.copy2(ROOT / "production.json", self.config)
         root_patch = patch.object(packager, "ROOT", repo)
         root_patch.start()
@@ -47,7 +48,7 @@ class PackageTests(unittest.TestCase):
     def test_production_archive_is_self_contained(self):
         packager.build(self.config, self.output)
         with ZipFile(self.output / "opsd.zip") as archive:
-            expected = {".codex-plugin/plugin.json", ".mcp.json"}
+            expected = {".codex-plugin/plugin.json", ".mcp.json", "LICENSE"}
             for directory in ("skills", "assets"):
                 expected.update(
                     str(path.relative_to(self.source))
@@ -67,6 +68,7 @@ class PackageTests(unittest.TestCase):
             manifest = json.loads(archive.read(".codex-plugin/plugin.json"))
             self.assertEqual(manifest["skills"], "./skills/")
             self.assertEqual(manifest["name"], "opsd")
+            self.assertEqual(manifest["license"], "MIT OR Apache-2.0")
             for name in archive.namelist():
                 self.assertNotIn(b"api.dev.opsd.sh", archive.read(name))
 
@@ -125,6 +127,42 @@ class PackageTests(unittest.TestCase):
         marketplace = packager.read_json(self.output / ".agents/plugins/marketplace.json")
         self.assertEqual(marketplace["name"], "opsd-test")
         self.assertEqual((self.output / marketplace["plugins"][0]["source"]["path"]).resolve(), plugin)
+
+    def test_claude_package_uses_shared_skills_and_environment_connection(self):
+        config = packager.read_json(self.config)
+        version = packager.read_json(self.source / ".codex-plugin/plugin.json")["version"]
+        shared = {
+            path.relative_to(self.source).as_posix()
+            for directory in ("skills", "assets")
+            for path in (self.source / directory).rglob("*") if path.is_file()
+        }
+        shared.add("LICENSE")
+        for name, url in [("opsd", config["mcp_url"]), ("opsd-test", "https://test.example.com/mcp")]:
+            with self.subTest(name=name):
+                config.update(name=name, mcp_url=url, marketplace_name=name)
+                packager.write_json(self.config, config)
+                packager.build(self.config, self.output, "anthropic")
+                marketplace = packager.read_json(self.output / packager.CLAUDE_MARKETPLACE_PATH)
+                entry, = marketplace["plugins"]
+                self.assertEqual(marketplace["name"], name)
+                self.assertEqual(entry["name"], name)
+                self.assertEqual(entry["source"], f"./plugins/{name}")
+                plugin = self.output / entry["source"]
+                with ZipFile(self.output / f"{name}.zip") as archive:
+                    self.assertEqual(set(archive.namelist()), shared | {
+                        ".claude-plugin/plugin.json", ".mcp.json", "README.md",
+                    })
+                    self.assertEqual(archive.read("README.md"), (self.source / "README.md").read_bytes())
+                    for path in shared:
+                        self.assertEqual(archive.read(path), (self.source / path).read_bytes())
+                    manifest = json.loads(archive.read(".claude-plugin/plugin.json"))
+                    self.assertEqual(manifest, packager.read_json(plugin / ".claude-plugin/plugin.json"))
+                    self.assertEqual(manifest["name"], name)
+                    self.assertEqual(manifest["version"], version)
+                    self.assertEqual(manifest["license"], "MIT OR Apache-2.0")
+                    self.assertEqual(json.loads(archive.read(".mcp.json")), {
+                        "mcpServers": {name: {"type": "http", "url": url}},
+                    })
 
     def test_rebuild_removes_stale_generated_files(self):
         packager.build(self.config, self.output)

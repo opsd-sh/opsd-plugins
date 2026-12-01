@@ -1,10 +1,34 @@
 # Opsd plugins
 
-Shared skills, assets and provider packaging for Opsd.
-The only provider currently implemented is OpenAI (ChatGPT and Codex).
+Opsd payroll plugins for Claude and for OpenAI (ChatGPT and Codex).
+Both use the same skills, reference guides and remote MCP server.
 
 Opserver handles authentication, permissions and business operations. These
 packages connect to its existing MCP server.
+
+## Install in Claude Desktop
+
+1. Run `make build PROVIDER=anthropic` from this repository.
+2. In Claude Desktop, open **Customize → Plugins**, choose the option to upload
+   a plugin and select `dist/anthropic/opsd.zip`.
+3. Connect **Opsd** and sign in to the Opsd account you want to use. If Claude
+   asks you to add the connector manually, enter `https://api.opsd.sh/mcp` and
+   choose **Use Claude’s published identity** for OAuth.
+4. Start a chat and ask “List my businesses in Opsd.” Select read access on
+   the Opsd consent screen for this first check.
+
+This package connects to production. [Claude plugin installation](https://support.claude.com/en/articles/13837440-use-plugins-in-claude)
+and [remote connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
+
+## Install in Claude Code
+
+```sh
+claude plugin marketplace add opsd-sh/opsd-plugins
+claude plugin install opsd@opsd
+```
+
+To try a local build, use `claude plugin marketplace add ./dist/anthropic`
+in the first command. Start a fresh session and use `/mcp` to authenticate Opsd.
 
 ## Install in Codex
 
@@ -28,7 +52,9 @@ Start a new Codex chat after installing.
 
 ```text
 .agents/plugins/marketplace.json          Codex marketplace catalogue
-plugins/opsd/.codex-plugin/plugin.json    Production plugin manifest
+.claude-plugin/marketplace.json           Claude marketplace catalogue
+plugins/opsd/.codex-plugin/plugin.json    Codex plugin manifest
+plugins/opsd/.claude-plugin/plugin.json   Claude plugin manifest
 plugins/opsd/.mcp.json                    Production MCP connection
 plugins/opsd/skills/                      Shared skills and their reference files
 plugins/opsd/assets/icon.svg              Shared Opsd icon
@@ -37,7 +63,7 @@ scripts/build.py                          Shared packaging script
 tests/test_build.py                       Packaging checks
 ```
 
-Codex installs `plugins/opsd/` directly from the repository. The ZIP build
+Claude Code and Codex install `plugins/opsd/` directly from the repository. The ZIP builds
 and the private `opsd-plugins-dev` build read the skills and icon from that
 same directory.
 
@@ -58,6 +84,7 @@ dist/openai/
   plugins/opsd/
     .codex-plugin/plugin.json
     .mcp.json
+    LICENSE
     skills/businesses/SKILL.md
     skills/members/SKILL.md
     skills/billing/SKILL.md
@@ -93,8 +120,10 @@ when we previously tried the portable root `plugin.json` / `mcp.json` format.
 
 ## Production downloads
 
-Run the **Release** workflow manually to test and build the production ZIP for
-inspection in the `openai-plugin` Actions artifact. To publish, push an annotated
+Run the **Release** workflow manually to test and build both production ZIPs.
+The `anthropic-plugin` and `openai-plugin` Actions artifacts each contain their
+provider’s `opsd.zip`. Extract the Actions artifact before uploading its plugin ZIP.
+To publish the OpenAI download, push an annotated
 tag such as `v0.1.6` on the release commit. The tag must match the three-part
 version in `plugins/opsd/.codex-plugin/plugin.json`.
 
@@ -308,8 +337,14 @@ make test
 
 The checks cover self-contained packages, shared file reuse, content exclusions,
 symlink handling, rebuilding, output protection and invalid configuration.
-Increment the version in
-`plugins/opsd/.codex-plugin/plugin.json` when releasing package changes.
+Increment the version in both manifests under `plugins/opsd/` when releasing
+package changes. The packaging checks verify both providers share the release version.
 
 See the [OpenAI packaging documentation](https://developers.openai.com/plugins/build/plugins)
 for the supported manifest and marketplace formats.
+
+## License
+
+You may use the Opsd plugins and their bundled skills under either the MIT
+License or the Apache License, Version 2.0, at your option. Both texts are
+included in each plugin package. [Full licence terms](plugins/opsd/LICENSE)

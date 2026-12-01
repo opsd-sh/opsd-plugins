@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a self-contained OpenAI plugin and local marketplace."""
+"""Build an Opsd plugin and local marketplace for the selected provider."""
 
 import argparse
 from fnmatch import fnmatchcase
@@ -15,6 +15,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_PATH = Path("plugins/opsd")
 MARKETPLACE_PATH = Path(".agents/plugins/marketplace.json")
+CLAUDE_MARKETPLACE_PATH = Path(".claude-plugin/marketplace.json")
 MARKER = ".opsd-plugin-build"
 CONTENT_DIRECTORIES = ("skills", "assets")
 EXCLUDED_PATTERNS = (
@@ -68,7 +69,53 @@ def copy_content(source, destination, parents=()):
         raise ValueError(f"Package content is not a regular file or directory: {source}")
 
 
-def build(config_path, output):
+def write_openai_metadata(plugin, generated, config):
+    plugin_root = ROOT / PLUGIN_PATH
+    manifest = read_json(plugin_root / ".codex-plugin/plugin.json")
+    production_title = manifest["interface"]["displayName"]
+    manifest["name"] = config["name"]
+    manifest["interface"]["displayName"] = config["title"]
+    manifest["interface"]["defaultPrompt"] = [
+        prompt.replace(production_title, config["title"])
+        for prompt in manifest["interface"]["defaultPrompt"]
+    ]
+    write_json(plugin / ".codex-plugin/plugin.json", manifest)
+    mcp = read_json(plugin_root / ".mcp.json")
+    server = mcp["mcpServers"].pop("opsd")
+    server["url"] = config["mcp_url"]
+    mcp["mcpServers"][config["name"]] = server
+    write_json(plugin / ".mcp.json", mcp)
+
+    marketplace = read_json(ROOT / MARKETPLACE_PATH)
+    marketplace["name"] = config["marketplace_name"]
+    marketplace["interface"]["displayName"] = config["marketplace_title"]
+    entry, = marketplace["plugins"]
+    entry["name"] = config["name"]
+    entry["source"]["path"] = f"./plugins/{config['name']}"
+    write_json(generated / MARKETPLACE_PATH, marketplace)
+
+
+def write_claude_metadata(plugin, generated, config):
+    plugin_root = ROOT / PLUGIN_PATH
+    manifest = read_json(plugin_root / ".claude-plugin/plugin.json")
+    manifest["name"] = config["name"]
+    write_json(plugin / ".claude-plugin/plugin.json", manifest)
+    shutil.copyfile(plugin_root / "README.md", plugin / "README.md")
+    write_json(plugin / ".mcp.json", {
+        "mcpServers": {config["name"]: {"type": "http", "url": config["mcp_url"]}},
+    })
+
+    marketplace = read_json(ROOT / CLAUDE_MARKETPLACE_PATH)
+    marketplace["name"] = config["marketplace_name"]
+    entry, = marketplace["plugins"]
+    entry["name"] = config["name"]
+    entry["source"] = f"./plugins/{config['name']}"
+    write_json(generated / CLAUDE_MARKETPLACE_PATH, marketplace)
+
+
+def build(config_path, output, provider="openai"):
+    if provider not in ("openai", "anthropic"):
+        raise ValueError(f"Unsupported provider: {provider}")
     config = read_json(config_path)
     fields = {"name", "title", "mcp_url", "marketplace_name", "marketplace_title"}
     if not isinstance(config, dict) or set(config) != fields or any(
@@ -91,41 +138,24 @@ def build(config_path, output):
     for source in (ROOT, config_path.resolve()):
         if output == source or output in source.parents:
             raise ValueError("Output must not contain source files")
-    for directory in ("plugins", ".agents", "scripts", "tests"):
+    for directory in ("plugins", ".agents", ".claude-plugin", "scripts", "tests"):
         if ROOT / directory == output or ROOT / directory in output.parents:
             raise ValueError("Output must not be inside a source directory")
     if output.exists() and not (output / MARKER).is_file():
         raise ValueError(f"Refusing to replace a directory without {MARKER}: {output}")
 
     plugin_root = ROOT / PLUGIN_PATH
-    manifest = read_json(plugin_root / ".codex-plugin/plugin.json")
-    production_title = manifest["interface"]["displayName"]
-    manifest["name"] = config["name"]
-    manifest["interface"]["displayName"] = config["title"]
-    manifest["interface"]["defaultPrompt"] = [
-        prompt.replace(production_title, config["title"])
-        for prompt in manifest["interface"]["defaultPrompt"]
-    ]
-    mcp = read_json(plugin_root / ".mcp.json")
-    server = mcp["mcpServers"].pop("opsd")
-    server["url"] = config["mcp_url"]
-    mcp["mcpServers"][config["name"]] = server
-    marketplace = read_json(ROOT / MARKETPLACE_PATH)
-    marketplace["name"] = config["marketplace_name"]
-    marketplace["interface"]["displayName"] = config["marketplace_title"]
-    entry, = marketplace["plugins"]
-    entry["name"] = config["name"]
-    entry["source"]["path"] = f"./plugins/{config['name']}"
-
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".opsd-build-", dir=output.parent) as temp:
         generated = Path(temp) / "output"
         plugin = generated / "plugins" / config["name"]
-        write_json(plugin / ".codex-plugin/plugin.json", manifest)
-        write_json(plugin / ".mcp.json", mcp)
+        if provider == "anthropic":
+            write_claude_metadata(plugin, generated, config)
+        else:
+            write_openai_metadata(plugin, generated, config)
+        shutil.copyfile(plugin_root / "LICENSE", plugin / "LICENSE")
         for directory in CONTENT_DIRECTORIES:
             copy_content(plugin_root / directory, plugin / directory)
-        write_json(generated / MARKETPLACE_PATH, marketplace)
         with ZipFile(generated / f"{config['name']}.zip", "w", ZIP_DEFLATED) as archive:
             for path in sorted(plugin.rglob("*")):
                 if path.is_file():
@@ -139,12 +169,12 @@ def build(config_path, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--provider", choices=["openai"], default="openai")
+    parser.add_argument("--provider", choices=["openai", "anthropic"], default="openai")
     parser.add_argument("--config", type=Path, default=ROOT / "production.json")
-    parser.add_argument("--output", type=Path, default=ROOT / "dist/openai")
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     try:
-        output = build(args.config, args.output)
+        output = build(args.config, args.output or ROOT / "dist" / args.provider, args.provider)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Build failed: {error}\n")
     print(f"Built {args.provider} plugin and marketplace in {output}")

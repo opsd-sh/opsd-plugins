@@ -1,0 +1,11 @@
+{
+  "name": "opsd",
+  "version": "0.1.10",
+  "license": "MIT OR Apache-2.0",
+  "description": "Prepare UK payroll, manage practice clients and track HMRC submissions.",
+  "author": {
+    "name": "Opsd"
+  },
+  "homepage": "https://opsd.sh",
+  "privacyPolicyUrl": "https://opsd.sh/privacy"
+}

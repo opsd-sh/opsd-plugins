@@ -8,6 +8,7 @@ PROVIDER ?= openai
 help:
 	@printf '%s\n' \
 		'make build  Build the production plugin and local marketplace' \
+		'make build PROVIDER=anthropic  Build the Claude plugin and local marketplace' \
 		'make test   Run the packaging checks'
 
 build:

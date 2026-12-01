@@ -1,0 +1,14 @@
+{
+  "name": "opsd",
+  "description": "Opsd payroll tools for UK businesses and accounting practices.",
+  "owner": {
+    "name": "Opsd"
+  },
+  "plugins": [
+    {
+      "name": "opsd",
+      "source": "./plugins/opsd",
+      "description": "Prepare UK payroll, manage practice clients and track HMRC submissions."
+    }
+  ]
+}
