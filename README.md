@@ -8,14 +8,14 @@ packages connect to its existing MCP server.
 
 ## Install in Claude Desktop
 
-1. Run `make build PROVIDER=anthropic` from this repository.
-2. In Claude Desktop, open **Customize → Plugins**, choose the option to upload
-   a plugin and select `dist/anthropic/opsd.zip`.
-3. Connect **Opsd** and sign in to the Opsd account you want to use. If Claude
-   asks you to add the connector manually, enter `https://api.opsd.sh/mcp` and
-   choose **Use Claude’s published identity** for OAuth.
-4. Start a chat and ask “List my businesses in Opsd.” Select read access on
-   the Opsd consent screen for this first check.
+1. In Claude Desktop, open **Customize → Plugins** and choose **Add marketplace**.
+2. Enter `opsd-sh/opsd-plugins` as the GitHub repository, then install **Opsd**
+   from that marketplace.
+3. If prompted, connect **Opsd** and sign in. For a first test, **Read data**
+   is enough. If Claude asks you to add the connector manually, enter
+   `https://api.opsd.sh/mcp` and choose **Use Claude’s published identity**.
+4. Start a new chat. Type `/` to see the Opsd skills, then ask “List my
+   businesses in Opsd” to check the connection.
 
 This package connects to production. [Claude plugin installation](https://support.claude.com/en/articles/13837440-use-plugins-in-claude)
 and [remote connectors](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp).
@@ -139,7 +139,14 @@ Terraform stack in `opsd-sh/infra`.
 This package connects to production. Use the private development repository for
 development accounts and data.
 
+To test local changes in Claude Desktop, run `make build PROVIDER=anthropic`.
+Under **Customize → Plugins**, choose **Upload plugin** and select
+`dist/anthropic/opsd.zip`.
+
+To test in Codex, build the plugin and install it from the local marketplace.
+
 ```sh
+make build
 codex plugin marketplace add ./dist/openai
 codex plugin add opsd@opsd
 ```
