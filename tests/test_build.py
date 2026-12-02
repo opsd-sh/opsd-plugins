@@ -160,6 +160,7 @@ class PackageTests(unittest.TestCase):
                     self.assertEqual(manifest["name"], name)
                     self.assertEqual(manifest["version"], version)
                     self.assertEqual(manifest["license"], "MIT OR Apache-2.0")
+                    self.assertIn(Path(manifest["icon"]).as_posix(), archive.namelist())
                     self.assertEqual(json.loads(archive.read(".mcp.json")), {
                         "mcpServers": {name: {"type": "http", "url": url}},
                     })

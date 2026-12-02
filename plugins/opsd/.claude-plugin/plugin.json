@@ -7,5 +7,6 @@
     "name": "Opsd"
   },
   "homepage": "https://opsd.sh",
+  "icon": "./assets/icon.svg",
   "privacyPolicyUrl": "https://opsd.sh/privacy"
 }
