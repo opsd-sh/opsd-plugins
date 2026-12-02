@@ -10,8 +10,8 @@ practice members, can create drafts.
 Use the actual payment date established by the user, in `YYYY-MM-DD` format.
 Do not default it to today or move it to bypass a validation failure. Creation
 currently supports 6 April 2026 through 5 April 2027, and the PAYE scheme must
-have that tax year open. Payroll must already be enabled for the business.
-Do not enable billing or change the agreement as a side effect of this request.
+have that tax year open. Creating a draft incurs no charge. Treat enabling
+payroll as a separate billing decision.
 
 The tool includes the schedule's employments whose start dates are on or before
 the payment date. Future starters are excluded; an unknown start date blocks
@@ -47,8 +47,8 @@ Read permission, use `list_payroll_runs` and `get_payroll_run` to investigate.
 A matching date alone does not identify this attempt. If the outcome remains
 uncertain, explain the possible duplicate and ask before creating another draft.
 
-For a rejected request, explain the returned problem. Creation is blocked by an
-absent or cancelled payroll agreement, a mismatched active tax year, an unfinished
-tax-year rollover, or a finalized, accepted or reopened run on the same schedule
-with the same or a later payment date. Do not change the date, schedule, agreement
-or existing payroll to bypass those restrictions.
+For a rejected request, explain the returned problem. Creation is blocked by
+a mismatched active tax year, an unfinished tax-year rollover, or a finalized,
+accepted or reopened run on the same schedule with the same or a later payment
+date. Keep the requested date, schedule and existing payroll intact when
+reporting these conflicts.

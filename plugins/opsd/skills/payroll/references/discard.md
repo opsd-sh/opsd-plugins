@@ -19,8 +19,7 @@ missing and Read is unavailable, ask for it or reconnection with Read permission
 Only `draft` runs can be discarded, including empty drafts. Reopened runs cannot
 be discarded because they retain history; finalized, accepted and cancelled runs
 are also rejected. Business admins and payroll operators, including practice
-members, can discard drafts, and the payroll agreement must still be active.
-Do not change the agreement or payroll state to bypass a failure.
+members, can discard an ordinary draft even after payroll is disabled.
 
 A version conflict means the run changed since the supplied version. Explain
 the conflict and, with Read permission, fetch its current details for review.

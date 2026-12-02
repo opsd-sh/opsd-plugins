@@ -27,9 +27,9 @@ restores £3,000 only if that is still the current default. Use
 exclude/include cycle merely to edit an amount. A copied null gross amount
 remains unknown, not zero or proof that payroll is ready.
 
-Both tools require an active payroll agreement and an employment belonging to
-the run's business, PAYE scheme and current pay schedule. Business admins and
-payroll operators, including practice members, can use them. Inclusion also
+The employment must belong to the run's business, PAYE scheme and current pay
+schedule. Business admins and payroll operators, including practice members,
+can use both tools. Inclusion also
 requires a known start date on or before payment and a payment date within the
 supported 6 April 2026–5 April 2027 tax year. Exclusion does not apply those date
 checks, so incomplete or future employment data can still be removed from a
@@ -51,5 +51,5 @@ for future actions that require one.
 Each call changes one employment in one transaction. For a requested set of
 changes, apply only those changes and report which succeeded if a later call
 fails. Do not claim that the entire set was updated or silently undo successful
-changes. Explain returned failures without changing the agreement, start dates,
-schedule or payroll state to bypass them.
+changes. Explain returned failures without changing start dates, the schedule
+or payroll state to bypass them.

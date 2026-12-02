@@ -11,6 +11,11 @@ Write alone permits these operations when the required IDs and inputs are known.
 Creating a submission or retry link requires `hmrc:submit`; it does not require Read or
 Write when the business ID, run ID and reviewed version are already known.
 
+Businesses and practice clients can create, edit, preview and discard drafts
+before enabling payroll or after cancelling it. Proceed with draft work without
+checking billing status or asking the user to add a payment method. An active,
+unsuspended payroll agreement is required when the user confirms finalization.
+
 For one payslip, call `download_payslip` with the business ID, payroll run ID and
 employment ID. It requires `api:read` and an HMRC-accepted run. If the user names
 an employee, resolve their employment in the selected run. Ask which employment

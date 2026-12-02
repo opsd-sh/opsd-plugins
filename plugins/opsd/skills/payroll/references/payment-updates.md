@@ -53,7 +53,7 @@ outcome or desired current values remain unclear, explain that and ask before
 retrying. Future actions requiring a version must use a freshly read version;
 this edit tool itself has no `expected_version` argument.
 
-Explain returned failures. Payroll must have an active agreement; the employment
-must still belong to the run's business, scheme and schedule and already be
-included. Finalized, accepted and cancelled runs cannot be edited. Do not change
-agreements, employment relationships or payroll state to bypass a rejected edit.
+Explain returned failures. The employment must already be included and still
+belong to the run's business, scheme and schedule. Finalized, accepted and
+cancelled runs cannot be edited. Do not change employment relationships or
+payroll state to bypass a rejected edit.

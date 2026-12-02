@@ -42,9 +42,10 @@ Standalone start returns `status: subscribed`, `subscribed_at` and
 `subscription_version`. Practice enablement returns `status: enabled`,
 `enabled_at`, `subscription_version` and the current practice `suspension`.
 
-Cancellation or disablement takes effect immediately, blocking new payroll
-writes for the named business. Explain that effect before acting. Saved payment
-methods, payroll records and billing history are retained. Accrued base fees
+Cancellation or disablement takes effect immediately. Users can still create,
+edit, preview and discard drafts for that business. They must enable payroll
+again to finalize and submit a run. Explain that effect before acting. Saved
+payment methods, payroll records and billing history are retained. Accrued base fees
 and employee charges remain payable; stopping does not refund or prorate fees,
 settle debt, or withdraw HMRC submissions. The response is an empty
 acknowledgement. Never-active and already-stopped agreements are unchanged when

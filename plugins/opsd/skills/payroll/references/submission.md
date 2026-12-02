@@ -24,15 +24,19 @@ existing submission audit record. This flow does not set up stored HMRC
 credentials or authorize later submissions.
 
 The link expires after 15 minutes and is tied to that account, run and version.
-Opening it does not submit anything. The browser shows the business, payment
-date, included employment count, total saved gross pay, payroll warnings and any late reporting
-reason. Use the preview for net pay and tax amounts. Finalization calculates payroll using the current
-inputs and payroll history, following the same rules as the REST operation.
+The user can open and review it before enabling payroll. The browser shows the
+business, payment date, included employment count, total saved gross pay and
+any late reporting reason. Show the user any warnings returned by the payroll
+preview before they confirm submission. Use the preview for net pay and tax
+amounts. Finalization calculates payroll using the current inputs and
+payroll history, following the same rules as the REST operation.
 
 On confirmation, the server checks current business access, the reviewed account,
 expiry, version and normal finalization rules. Business admins and payroll
-operators, including practice members, may submit. Billing, payroll suspension,
-scheme ordering, unresolved submissions and other existing guards still apply.
+operators, including practice members, may submit. Finalization requires an
+active, unsuspended payroll agreement. If payroll is disabled, the draft stays
+saved and nothing is sent to HMRC. The user can submit the same draft after
+payroll is enabled. Scheme ordering and unresolved submission checks also apply.
 Explain failures without changing settings or payroll state to bypass them.
 
 Starting finalization consumes the link atomically with creating the submission
