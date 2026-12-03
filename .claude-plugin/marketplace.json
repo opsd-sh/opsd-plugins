@@ -8,7 +8,7 @@
     {
       "name": "opsd",
       "source": "./plugins/opsd/claude",
-      "description": "Prepare UK payroll, manage practice clients and track HMRC submissions."
+      "description": "Run UK payroll, create employment records and prepare HMRC submissions."
     }
   ]
 }

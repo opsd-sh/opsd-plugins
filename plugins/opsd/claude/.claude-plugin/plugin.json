@@ -2,11 +2,13 @@
   "name": "opsd",
   "version": "0.1.15",
   "license": "MIT OR Apache-2.0",
-  "description": "Prepare UK payroll, manage practice clients and track HMRC submissions.",
+  "description": "Run UK payroll, create employment records and prepare HMRC submissions.",
   "author": {
     "name": "Opsd"
   },
   "homepage": "https://opsd.sh",
+  "repository": "https://github.com/opsd-sh/opsd-plugins",
+  "documentationUrl": "https://docs.opsd.sh/",
   "icon": "./assets/icon.svg",
   "privacyPolicyUrl": "https://opsd.sh/privacy"
 }
