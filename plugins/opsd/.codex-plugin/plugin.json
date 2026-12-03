@@ -6,7 +6,7 @@
   "author": {
     "name": "Opsd"
   },
-  "skills": "./skills/",
+  "skills": "./claude/skills/",
   "mcpServers": "./.codex-plugin/servers.json",
   "interface": {
     "displayName": "Opsd",
@@ -20,7 +20,7 @@
       "Use Opsd to show the latest payroll run for a practice client.",
       "Use Opsd to check whether HMRC accepted my last submission."
     ],
-    "composerIcon": "./assets/icon.svg",
-    "logo": "./assets/icon.svg"
+    "composerIcon": "./claude/assets/icon.svg",
+    "logo": "./claude/assets/icon.svg"
   }
 }

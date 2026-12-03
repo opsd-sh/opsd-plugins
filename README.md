@@ -51,22 +51,23 @@ Start a new Codex chat after installing.
 ## Source layout
 
 ```text
-.agents/plugins/marketplace.json          Codex marketplace catalogue
-.claude-plugin/marketplace.json           Claude marketplace catalogue
-plugins/opsd/.codex-plugin/plugin.json    Codex plugin manifest
-plugins/opsd/.codex-plugin/servers.json   Codex MCP connection and OAuth scopes
-plugins/opsd/.claude-plugin/plugin.json   Claude plugin manifest
-plugins/opsd/.mcp.json                    Claude MCP connection and OAuth scopes
-plugins/opsd/skills/                      Shared skills and their reference files
-plugins/opsd/assets/icon.svg              Shared Opsd icon
-production.json                           Production build settings
-scripts/build.py                          Shared packaging script
-tests/test_build.py                       Packaging checks
+.agents/plugins/marketplace.json                Codex marketplace catalogue
+.claude-plugin/marketplace.json                 Claude marketplace catalogue
+plugins/opsd/.codex-plugin/plugin.json          Codex plugin manifest
+plugins/opsd/.codex-plugin/servers.json         Codex MCP connection and OAuth scopes
+plugins/opsd/claude/.claude-plugin/plugin.json  Claude plugin manifest
+plugins/opsd/claude/.mcp.json                   Claude MCP connection and OAuth scopes
+plugins/opsd/claude/skills/                     Shared skills and their reference files
+plugins/opsd/claude/assets/icon.svg             Shared Opsd icon
+production.json                                 Production build settings
+scripts/build.py                                Shared packaging script
+tests/test_build.py                             Packaging checks
 ```
 
-Claude Code and Codex install `plugins/opsd/` directly from the repository. The ZIP builds
-and the private `opsd-plugins-dev` build read the skills and icon from that
-same directory.
+For the Anthropic directory, select `plugins/opsd/claude` and the release tag.
+Claude installs this self-contained folder. Codex installs its parent, `plugins/opsd`,
+and points into the same skills and artwork. Both ZIP builds and the private
+`opsd-plugins-dev` build use those same files.
 
 ## Build
 
@@ -355,4 +356,4 @@ for the supported manifest and marketplace formats.
 
 You may use the Opsd plugins and their bundled skills under either the MIT
 License or the Apache License, Version 2.0, at your option. Both texts are
-included in each plugin package. [Full licence terms](plugins/opsd/LICENSE)
+included in each plugin package. [Full licence terms](plugins/opsd/claude/LICENSE)

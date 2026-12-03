@@ -14,6 +14,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_PATH = Path("plugins/opsd")
+CLAUDE_PLUGIN_PATH = PLUGIN_PATH / "claude"
 MARKETPLACE_PATH = Path(".agents/plugins/marketplace.json")
 CLAUDE_MARKETPLACE_PATH = Path(".claude-plugin/marketplace.json")
 MARKER = ".opsd-plugin-build"
@@ -46,7 +47,7 @@ def copy_content(source, destination, parents=()):
         resolved = source.resolve(strict=True)
     except (OSError, RuntimeError) as error:
         raise ValueError(f"Cannot resolve package content: {source}") from error
-    plugin_root = ROOT / PLUGIN_PATH
+    plugin_root = ROOT / CLAUDE_PLUGIN_PATH
     relative = next((
         resolved.relative_to(plugin_root / directory)
         for directory in CONTENT_DIRECTORIES
@@ -89,6 +90,11 @@ def write_openai_metadata(plugin, generated, config):
     ]
     write_mcp_config(plugin, plugin_root / manifest["mcpServers"], config)
     manifest["mcpServers"] = "./.mcp.json"
+    # The ZIP puts the shared skills and assets directly under its root.
+    manifest["skills"] = "./skills/"
+    for field in ("logo", "composerIcon"):
+        path = Path(manifest["interface"][field]).relative_to("claude")
+        manifest["interface"][field] = f"./{path.as_posix()}"
     write_json(plugin / ".codex-plugin/plugin.json", manifest)
 
     marketplace = read_json(ROOT / MARKETPLACE_PATH)
@@ -101,7 +107,7 @@ def write_openai_metadata(plugin, generated, config):
 
 
 def write_claude_metadata(plugin, generated, config):
-    plugin_root = ROOT / PLUGIN_PATH
+    plugin_root = ROOT / CLAUDE_PLUGIN_PATH
     manifest = read_json(plugin_root / ".claude-plugin/plugin.json")
     manifest["name"] = config["name"]
     write_json(plugin / ".claude-plugin/plugin.json", manifest)
@@ -147,7 +153,7 @@ def build(config_path, output, provider="openai"):
     if output.exists() and not (output / MARKER).is_file():
         raise ValueError(f"Refusing to replace a directory without {MARKER}: {output}")
 
-    plugin_root = ROOT / PLUGIN_PATH
+    plugin_root = ROOT / CLAUDE_PLUGIN_PATH
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".opsd-build-", dir=output.parent) as temp:
         generated = Path(temp) / "output"

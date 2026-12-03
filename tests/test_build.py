@@ -21,13 +21,13 @@ class PackageTests(unittest.TestCase):
         self.directory = Path(self.temp.name)
         self.output = self.directory / "output"
         repo = self.directory / "source"
-        self.source = repo / packager.PLUGIN_PATH
+        self.codex_source = repo / packager.PLUGIN_PATH
+        self.source = repo / packager.CLAUDE_PLUGIN_PATH
         self.config = repo / "production.json"
         # Use a clean fixture so local caches and excluded files cannot change
         # the expected package contents or require writes to the real checkout.
         for name in (
-            ".codex-plugin/plugin.json", ".codex-plugin/servers.json", ".claude-plugin/plugin.json",
-            ".mcp.json", "README.md", "LICENSE",
+            ".claude-plugin/plugin.json", ".mcp.json", "README.md", "LICENSE",
             "skills/businesses/SKILL.md", "skills/businesses/references/practice-creation.md",
             "skills/members/SKILL.md", "skills/billing/SKILL.md",
             "skills/payroll-setup/SKILL.md",
@@ -37,7 +37,8 @@ class PackageTests(unittest.TestCase):
         ):
             destination = self.source / name
             destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(ROOT / packager.PLUGIN_PATH / name, destination)
+            shutil.copy2(ROOT / packager.CLAUDE_PLUGIN_PATH / name, destination)
+        shutil.copytree(ROOT / packager.PLUGIN_PATH / ".codex-plugin", self.codex_source / ".codex-plugin")
         for path in (packager.MARKETPLACE_PATH, packager.CLAUDE_MARKETPLACE_PATH):
             (repo / path).parent.mkdir(parents=True)
             shutil.copy2(ROOT / path, repo / path)
@@ -58,8 +59,8 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(set(archive.namelist()), expected)
             for name in expected - {".codex-plugin/plugin.json", ".mcp.json"}:
                 self.assertEqual(archive.read(name), (self.source / name).read_bytes())
-            source_manifest = packager.read_json(self.source / ".codex-plugin/plugin.json")
-            source_mcp = packager.read_json(self.source / source_manifest["mcpServers"])
+            source_manifest = packager.read_json(self.codex_source / ".codex-plugin/plugin.json")
+            source_mcp = packager.read_json(self.codex_source / source_manifest["mcpServers"])
             mcp = json.loads(archive.read(".mcp.json"))
             self.assertEqual(mcp, source_mcp)
             self.assertEqual(mcp["mcpServers"]["opsd"]["url"], "https://api.opsd.sh/mcp")
@@ -68,8 +69,13 @@ class PackageTests(unittest.TestCase):
                 ["api:read", "api:write", "hmrc:submit"],
             )
             manifest = json.loads(archive.read(".codex-plugin/plugin.json"))
-            self.assertEqual(manifest, {**source_manifest, "mcpServers": "./.mcp.json"})
+            self.assertEqual(manifest["mcpServers"], "./.mcp.json")
             self.assertEqual(manifest["skills"], "./skills/")
+            self.assertEqual(self.codex_source / source_manifest["skills"], self.source / "skills")
+            for field in ("logo", "composerIcon"):
+                icon_path = Path(manifest["interface"][field])
+                self.assertEqual(archive.read(icon_path.as_posix()),
+                                 (self.codex_source / source_manifest["interface"][field]).read_bytes())
             self.assertEqual(manifest["name"], "opsd")
             self.assertEqual(manifest["license"], "MIT OR Apache-2.0")
             for name in archive.namelist():
@@ -82,7 +88,7 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(entry["name"], manifest["name"])
 
     def test_environment_changes_identity_without_changing_shared_files(self):
-        template_path = self.source / ".codex-plugin/plugin.json"
+        template_path = self.codex_source / ".codex-plugin/plugin.json"
         template = packager.read_json(template_path)
         template["interface"]["defaultPrompt"] = ["Show my latest payroll run in Opsd."]
         packager.write_json(template_path, template)
@@ -133,7 +139,12 @@ class PackageTests(unittest.TestCase):
 
     def test_claude_package_uses_shared_skills_and_environment_connection(self):
         config = packager.read_json(self.config)
-        version = packager.read_json(self.source / ".codex-plugin/plugin.json")["version"]
+        version = packager.read_json(self.codex_source / ".codex-plugin/plugin.json")["version"]
+        catalogue = packager.read_json(ROOT / packager.CLAUDE_MARKETPLACE_PATH)
+        entry, = catalogue["plugins"]
+        directory_source = ROOT / entry["source"]
+        self.assertEqual(directory_source, ROOT / packager.CLAUDE_PLUGIN_PATH)
+        self.assertFalse((directory_source / ".codex-plugin").exists())
         shared = {
             path.relative_to(self.source).as_posix()
             for directory in ("skills", "assets")

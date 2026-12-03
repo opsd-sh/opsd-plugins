@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "opsd",
-      "source": "./plugins/opsd",
+      "source": "./plugins/opsd/claude",
       "description": "Prepare UK payroll, manage practice clients and track HMRC submissions."
     }
   ]
