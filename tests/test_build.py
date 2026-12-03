@@ -26,7 +26,8 @@ class PackageTests(unittest.TestCase):
         # Use a clean fixture so local caches and excluded files cannot change
         # the expected package contents or require writes to the real checkout.
         for name in (
-            ".codex-plugin/plugin.json", ".claude-plugin/plugin.json", ".mcp.json", "README.md", "LICENSE",
+            ".codex-plugin/plugin.json", ".codex-plugin/servers.json", ".claude-plugin/plugin.json",
+            ".mcp.json", "README.md", "LICENSE",
             "skills/businesses/SKILL.md", "skills/businesses/references/practice-creation.md",
             "skills/members/SKILL.md", "skills/billing/SKILL.md",
             "skills/payroll-setup/SKILL.md",
@@ -57,15 +58,17 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(set(archive.namelist()), expected)
             for name in expected - {".codex-plugin/plugin.json", ".mcp.json"}:
                 self.assertEqual(archive.read(name), (self.source / name).read_bytes())
-            for name in (".codex-plugin/plugin.json", ".mcp.json"):
-                self.assertEqual(json.loads(archive.read(name)), packager.read_json(self.source / name))
+            source_manifest = packager.read_json(self.source / ".codex-plugin/plugin.json")
+            source_mcp = packager.read_json(self.source / source_manifest["mcpServers"])
             mcp = json.loads(archive.read(".mcp.json"))
+            self.assertEqual(mcp, source_mcp)
             self.assertEqual(mcp["mcpServers"]["opsd"]["url"], "https://api.opsd.sh/mcp")
             self.assertEqual(
                 mcp["mcpServers"]["opsd"]["scopes"],
                 ["api:read", "api:write", "hmrc:submit"],
             )
             manifest = json.loads(archive.read(".codex-plugin/plugin.json"))
+            self.assertEqual(manifest, {**source_manifest, "mcpServers": "./.mcp.json"})
             self.assertEqual(manifest["skills"], "./skills/")
             self.assertEqual(manifest["name"], "opsd")
             self.assertEqual(manifest["license"], "MIT OR Apache-2.0")
@@ -161,9 +164,13 @@ class PackageTests(unittest.TestCase):
                     self.assertEqual(manifest["version"], version)
                     self.assertEqual(manifest["license"], "MIT OR Apache-2.0")
                     self.assertIn(Path(manifest["icon"]).as_posix(), archive.namelist())
-                    self.assertEqual(json.loads(archive.read(".mcp.json")), {
-                        "mcpServers": {name: {"type": "http", "url": url}},
-                    })
+                    mcp = json.loads(archive.read(".mcp.json"))
+                    self.assertEqual(mcp["mcpServers"], {name: {
+                        "type": "http", "url": url,
+                        "oauth": {"scopes": "api:read api:write hmrc:submit"},
+                    }})
+                    if name == "opsd":
+                        self.assertEqual(mcp, packager.read_json(self.source / ".mcp.json"))
 
     def test_rebuild_removes_stale_generated_files(self):
         packager.build(self.config, self.output)

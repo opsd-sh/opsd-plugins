@@ -69,6 +69,14 @@ def copy_content(source, destination, parents=()):
         raise ValueError(f"Package content is not a regular file or directory: {source}")
 
 
+def write_mcp_config(plugin, source, config):
+    mcp = read_json(source)
+    server = mcp["mcpServers"].pop("opsd")
+    server["url"] = config["mcp_url"]
+    mcp["mcpServers"][config["name"]] = server
+    write_json(plugin / ".mcp.json", mcp)
+
+
 def write_openai_metadata(plugin, generated, config):
     plugin_root = ROOT / PLUGIN_PATH
     manifest = read_json(plugin_root / ".codex-plugin/plugin.json")
@@ -79,12 +87,9 @@ def write_openai_metadata(plugin, generated, config):
         prompt.replace(production_title, config["title"])
         for prompt in manifest["interface"]["defaultPrompt"]
     ]
+    write_mcp_config(plugin, plugin_root / manifest["mcpServers"], config)
+    manifest["mcpServers"] = "./.mcp.json"
     write_json(plugin / ".codex-plugin/plugin.json", manifest)
-    mcp = read_json(plugin_root / ".mcp.json")
-    server = mcp["mcpServers"].pop("opsd")
-    server["url"] = config["mcp_url"]
-    mcp["mcpServers"][config["name"]] = server
-    write_json(plugin / ".mcp.json", mcp)
 
     marketplace = read_json(ROOT / MARKETPLACE_PATH)
     marketplace["name"] = config["marketplace_name"]
@@ -101,9 +106,7 @@ def write_claude_metadata(plugin, generated, config):
     manifest["name"] = config["name"]
     write_json(plugin / ".claude-plugin/plugin.json", manifest)
     shutil.copyfile(plugin_root / "README.md", plugin / "README.md")
-    write_json(plugin / ".mcp.json", {
-        "mcpServers": {config["name"]: {"type": "http", "url": config["mcp_url"]}},
-    })
+    write_mcp_config(plugin, plugin_root / ".mcp.json", config)
 
     marketplace = read_json(ROOT / CLAUDE_MARKETPLACE_PATH)
     marketplace["name"] = config["marketplace_name"]

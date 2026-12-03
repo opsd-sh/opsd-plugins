@@ -54,8 +54,9 @@ Start a new Codex chat after installing.
 .agents/plugins/marketplace.json          Codex marketplace catalogue
 .claude-plugin/marketplace.json           Claude marketplace catalogue
 plugins/opsd/.codex-plugin/plugin.json    Codex plugin manifest
+plugins/opsd/.codex-plugin/servers.json   Codex MCP connection and OAuth scopes
 plugins/opsd/.claude-plugin/plugin.json   Claude plugin manifest
-plugins/opsd/.mcp.json                    Production MCP connection
+plugins/opsd/.mcp.json                    Claude MCP connection and OAuth scopes
 plugins/opsd/skills/                      Shared skills and their reference files
 plugins/opsd/assets/icon.svg              Shared Opsd icon
 production.json                           Production build settings
