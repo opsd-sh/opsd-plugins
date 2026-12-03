@@ -1,6 +1,6 @@
 {
   "name": "opsd",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "license": "MIT OR Apache-2.0",
   "description": "Run UK payroll, create employment records and prepare HMRC submissions.",
   "keywords": ["UK payroll", "PAYE", "HMRC", "RTI", "payslips"],
