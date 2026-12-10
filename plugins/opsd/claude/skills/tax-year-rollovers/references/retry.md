@@ -15,7 +15,7 @@ opening the link does not send anything to HMRC.
 Explain what approval will do. Retrying the final FPS can automatically continue
 to the new-year EPS once HMRC accepts the FPS. Retrying an EPS does not resend
 the accepted FPS. EPS acceptance completes the rollover and applies the saved
-next-year settings. Frozen payroll inputs, tax-code notices and the Employment
+next-year settings. Frozen payroll inputs and the Employment
 Allowance decision cannot be changed by the retry.
 
 Present the returned URL as an Opsd confirmation link. It lasts fifteen minutes

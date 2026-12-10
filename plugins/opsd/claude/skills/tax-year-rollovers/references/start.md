@@ -12,22 +12,21 @@ behind; starting again creates a different rollover, not a retry of the old one.
 
 Obtain an explicit destination-year Employment Allowance choice: `claiming` or
 `not_claiming`. Do not infer eligibility or reuse the previous year's choice.
-Ask for destination-year HMRC tax-code notices and match each to an employment
-in this scheme. Each notice needs `employment_id`, `tax_code` and `tax_basis`
-(`cumulative` or `non_cumulative`). Use an empty list only when the user confirms
-there are no notices to supply. Other employments follow the normal year-end
-rules. Do not invent notices or treat the list as every employee's current code.
 
 Call with `business_id`, `paye_scheme_id`, `expected_generation`,
-`tax_year_start: 2026`, `employment_allowance` and `tax_code_notices`. Link
-creation validates and saves the proposal; it does not close the source year,
+`tax_year_start: 2026` and `employment_allowance`. Continuing employments follow
+the usual carry-forward rules. If the user has received a new-year coding
+notice, apply it separately with `apply_employment_tax_code_notice` once the new
+year is open and before processing the first affected pay run.
+
+Link creation validates and saves the proposal; it does not close the source year,
 create a rollover, change employment settings or contact HMRC. Source payroll
 settings are captured again when the user confirms, matching the REST action.
-The saved allowance choice and notices cannot be edited through the link.
+The saved allowance choice cannot be edited through the link.
 
 Present the returned URL as an Opsd confirmation link. It lasts fifteen minutes
 and requires the same Opsd account that requested it. The page reviews the
-business, scheme, years, allowance choice and notices. Explain that approval
+business, scheme, years and allowance choice. Explain that approval
 starts closing the source year and sends the final FPS; acceptance can
 automatically send the new-year EPS. EPS acceptance completes the rollover and
 applies its saved destination-year settings. The user enters HMRC credentials

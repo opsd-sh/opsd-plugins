@@ -231,7 +231,7 @@ an HMRC rejection. Signed-in production testing is pending a production user.
 - `get_tax_year_rollover_history` returns attempts and outcomes for both stages.
 - `cancel_tax_year_rollover` cancels an eligible rollover while retaining its history and source tax year.
 - `resume_tax_year_rollover_polling` resumes paused status checks for the existing final FPS or new-year EPS attempt.
-- `create_tax_year_rollover_submission_link` creates browser approval to start the supported year-end transition with an explicit allowance choice and coding notices.
+- `create_tax_year_rollover_submission_link` creates browser approval to start the supported year-end transition with an explicit Employment Allowance choice.
 - `create_tax_year_rollover_reconciliation_link` creates a same-account browser approval for recovering an existing attempt, including automatic EPS continuation after FPS acceptance.
 - `create_tax_year_rollover_retry_link` creates browser approval to retry an eligible final FPS or new-year EPS using the saved decisions.
 - `create_tax_year_rollover_eps_submission_link` creates browser approval to send the new-year EPS when the final FPS is accepted and the rollover is waiting for credentials.
@@ -311,10 +311,10 @@ The tax-year-rollovers skill distinguishes final FPS and new-year EPS progress,
 retained cancelled operations and submission retries. It supports reading status
 and history, new rollover approval, explicit cancellation, paused polling
 recovery, browser reconciliation, retry and EPS submission. Starting requires a
-reviewed scheme generation and explicit allowance and tax-code decisions;
-existing rollover actions use reviewed versions. Starting or reconciling the
-final FPS can automatically send the new-year EPS. EPS acceptance completes the
-rollover and applies its saved next-year settings.
+reviewed scheme generation and an explicit Employment Allowance choice.
+Existing rollover actions use reviewed versions. Starting or reconciling the
+final FPS can automatically send the new-year EPS. EPS acceptance completes
+the rollover and applies its saved next-year settings.
 
 There are eighty-one tools: thirty-five read-only tools, nineteen creation tools,
 twenty-four update tools and three deletion tools.

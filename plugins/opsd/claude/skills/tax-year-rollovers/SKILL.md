@@ -1,6 +1,6 @@
 ---
 name: tax-year-rollovers
-description: Find a PAYE scheme's tax-year rollovers and inspect final FPS and new-year EPS progress, submission attempts and recovery history. Use for year-end status questions, cancelling an eligible rollover or resuming paused status polling. Use browser approval to start a rollover with explicit allowance and tax-code decisions, recover an uncertain submission, retry a rejected or confirmed-unsent attempt, or send the new-year EPS after final FPS acceptance.
+description: Find a PAYE scheme's tax-year rollovers and inspect final FPS and new-year EPS progress, submission attempts and recovery history. Use for year-end status questions, cancelling an eligible rollover or resuming paused status polling. Use browser approval to start a rollover with an explicit Employment Allowance decision, recover an uncertain submission, retry a rejected or confirmed-unsent attempt, or send the new-year EPS after final FPS acceptance.
 ---
 
 Use the Opsd connection and business selected by the user or established in the
@@ -25,8 +25,7 @@ are already known.
 
 For an explicit request to start a new rollover, follow [starting a rollover](references/start.md)
 and call `create_tax_year_rollover_submission_link`. Review the source year,
-scheme generation, destination-year Employment Allowance choice and HMRC coding
-notices before creating the link. Do not infer those decisions from a status request.
+scheme generation and destination-year Employment Allowance choice.
 
 For an explicit request to cancel, follow [cancellation](references/cancellation.md)
 and call `cancel_tax_year_rollover`. A status lookup does not authorize cancellation.
@@ -64,8 +63,7 @@ Use stage names and attempt IDs to link outcomes and recovery actions. An empty
 EPS attempt list means no EPS attempt is recorded for that rollover, not that
 the whole rollover is absent or complete.
 
-The allowance choice and tax-code notices are saved rollover decisions, not a
-fresh eligibility assessment or the current employment settings. Report public
+The allowance choice records the decision made for that rollover. Report public
 messages and preparation failures. `available_actions` describes state-dependent
 options; it does not grant OAuth permissions. Lookup tools read saved state
 without contacting HMRC. Do not request Government Gateway credentials or carry
