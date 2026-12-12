@@ -4,7 +4,7 @@
       "type": "http",
       "url": "https://api.opsd.sh/mcp",
       "oauth": {
-        "scopes": "api:read api:write hmrc:submit"
+        "scopes": "api:read api:write"
       }
     }
   }

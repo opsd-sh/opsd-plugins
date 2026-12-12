@@ -185,10 +185,10 @@ an HMRC rejection. Signed-in production testing is pending a production user.
   unexpired invitations received by the connected account.
 - `get_business_payroll_subscription` reads a standalone business's payroll agreement and suspension.
 - `subscribe_business_to_payroll` starts or restarts a standalone payroll agreement after checking the reviewed version and payment setup.
-- `cancel_business_payroll_subscription` cancels a standalone payroll agreement immediately, checking the reviewed version and retaining billing history.
+- `cancel_business_payroll_subscription` stops renewal for a standalone business. If this month’s base fee applies, filing stays covered until the next UTC month starts.
 - `get_practice_business_payroll` reads a practice client's payroll enablement and shared suspension.
 - `enable_practice_business_payroll` starts or restarts payroll for one client after checking its reviewed version, owning practice and practice payment setup.
-- `disable_practice_business_payroll` stops payroll for one client immediately while retaining history and leaving other clients unchanged.
+- `disable_practice_business_payroll` stops renewal for one practice client. The same filing cutoff applies when that client incurred the monthly base fee.
 - `list_business_invoices` and `list_practice_invoices` page through saved invoice summaries.
 - `list_business_invoice_lines` and `list_practice_invoice_lines` page through saved charges by business.
 - `get_business_billing_status` and `get_practice_billing_status` check the current default payment method at Stripe.
@@ -219,9 +219,8 @@ an HMRC rejection. Signed-in production testing is pending a production user.
 - `reopen_payroll_run` reopens an eligible finalized run for corrections, preserving saved payments and submission history.
 - `cancel_payroll_run` marks an eligible finalized or reopened run as cancelled, retaining its records and submission history.
 - `resume_payroll_run_polling` resumes paused HMRC status checks for an existing submission in the background.
-- `create_payroll_run_submission_link` creates an expiring browser link for the user to confirm payroll submission with one-off HMRC credentials.
-- `create_payroll_run_retry_link` creates a browser link to retry an eligible frozen payroll revision with one-off HMRC credentials.
-- `create_payroll_run_reconciliation_link` creates a browser link to resume checks on an uncertain submission using the original sender’s password.
+- `set_payroll_run_late_reporting_reason` sets or clears the saved HMRC code on a draft or reopened run at its reviewed version.
+- Pay-run records include `web_url`, which opens the current run for review, filing or recovery in the signed-in web app.
 - `list_payroll_runs` lists payroll runs and their states.
 - `get_payroll_run` returns one run with its saved payments and calculation.
 - `preview_payroll_run` calculates a draft or reopened run without saving results.
@@ -266,7 +265,7 @@ invoice pagination, saved payment statuses and client charge breakdowns. Four
 additional tools read payment setup live from Stripe, and two select a saved
 method as the payer’s default. Four tools start or end standalone and practice
 client payroll agreements. All sixteen billing tools require the relevant
-admin role. Guidance covers monthly fees, immediate cancellation or disablement,
+admin role. Guidance covers monthly fees, filing access after cancellation,
 reviewed decision versions, client ownership, shared practice billing and
 uncertain provider outcomes. Payment methods, agreement
 status and suspension remain separate facts.
@@ -300,9 +299,10 @@ withdrawing an HMRC submission, and explains which payment inputs are returned.
 Polling recovery guidance distinguishes resuming status checks from sending
 a new submission, and explains saved delays and background outcomes.
 The skill also helps select a run and distinguish live previews, saved calculations
-and historical submissions. Submission guidance covers same-account browser
-confirmation, expiring links, reviewed versions and uncertain outcomes. The user
-enters credentials directly on the Opsd page; creating a link does not submit.
+and historical submissions. The assistant shares the pay run’s `web_url`.
+The operator signs in to Opsd, reviews the current figures and enters Government
+Gateway credentials to confirm the submission. The same page shows the outcome
+and any recovery actions.
 Retry guidance preserves frozen inputs and distinguishes safe retries from
 reopening for corrections or recovering an uncertain submission. Reconciliation
 guidance resumes the existing attempt without resending payroll.
@@ -316,17 +316,11 @@ Existing rollover actions use reviewed versions. Starting or reconciling the
 final FPS can automatically send the new-year EPS. EPS acceptance completes
 the rollover and applies its saved next-year settings.
 
-There are eighty-one tools: thirty-five read-only tools, nineteen creation tools,
-twenty-four update tools and three deletion tools.
-OAuth requests `api:read`, `api:write`, and `hmrc:submit`. On the consent page,
-the user can approve any nonempty subset of these independent permissions. Lookups
-require `api:read`; payroll submission and retry links require `hmrc:submit`;
-rollover start, polling recovery, reconciliation, retry and EPS submission links require
-both `api:write` and `hmrc:submit`; other creation, updates and deletion require
-`api:write`. Write alone permits those
-operations when the required inputs are known. Submit alone permits a submission
-link when its IDs and reviewed version are known. Opserver enforces the
-granted scopes alongside the user's existing membership and role permissions.
+The plugin requests Read data (`api:read`) and Change data (`api:write`).
+Users can grant either permission or both. Lookups require Read. Payroll
+changes, year-end approval links and resuming paused status checks require
+Write. Operators approve filings in the web app using their own session.
+Opserver also checks the user’s membership and role.
 
 The listing's Read and Write capabilities describe the available tools; the
 token's granted scopes determine which operations it can perform. OAuth endpoints

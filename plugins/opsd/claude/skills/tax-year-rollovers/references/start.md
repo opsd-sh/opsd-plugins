@@ -1,8 +1,8 @@
 # Start a tax-year rollover
 
 Use `create_tax_year_rollover_submission_link` only when the user asks to start
-a new rollover for a specific business and PAYE scheme. It requires both Write
-and Submit permissions. Currently only 2025-26 to 2026-27 is supported.
+a new rollover for a specific business and PAYE scheme. It requires Write permission.
+Currently only 2025-26 to 2026-27 is supported.
 
 With Read, use the payroll setup tools to review the scheme's current tax year
 and `rollover_generation`, and check existing rollovers. Without Read, use

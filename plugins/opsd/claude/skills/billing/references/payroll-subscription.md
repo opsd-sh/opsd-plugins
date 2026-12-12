@@ -42,14 +42,21 @@ Standalone start returns `status: subscribed`, `subscribed_at` and
 `subscription_version`. Practice enablement returns `status: enabled`,
 `enabled_at`, `subscription_version` and the current practice `suspension`.
 
-Cancellation or disablement takes effect immediately. Users can still create,
-edit, preview and discard drafts for that business. They must enable payroll
-again to finalize and submit a run. Explain that effect before acting. Saved
-payment methods, payroll records and billing history are retained. Accrued base fees
-and employee charges remain payable; stopping does not refund or prorate fees,
-settle debt, or withdraw HMRC submissions. The response is an empty
-acknowledgement. Never-active and already-stopped agreements are unchanged when
-the expected version is current. Stopping needs no payment method or Stripe call.
+Before cancelling or disabling, explain that renewal stops. If this business
+incurred the current UTC month’s base fee, its agreement covers filing until
+00:00 UTC on the first of the next month. Otherwise coverage ends immediately.
+Suspension blocks filing during either an active agreement or a remaining
+filing period. For a practice client, the base fee is the client’s and the
+suspension is the practice’s.
+
+Cancellation returns an empty acknowledgement. To report a specific cutoff,
+read the agreement after cancellation and use the returned `filing_access_until`.
+For a question about filing a particular run, use that run’s `filing_access`.
+Draft creation, editing, preview and discard remain available. Saved payment
+methods, payroll records and billing history are retained. Accrued fees remain
+payable. Stopping does not refund fees, settle debt or withdraw HMRC submissions.
+Never-active and already-stopped agreements are unchanged when the expected
+version is current. Stopping needs no payment method or Stripe call.
 
 Neither action clears a billing suspension. Practice suspension applies across
 clients, even when one is disabled. Starting or enabling while suspended does

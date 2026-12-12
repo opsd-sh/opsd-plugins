@@ -1,14 +1,14 @@
 # Resume rollover status polling
 
 Use `resume_tax_year_rollover_polling` when the user asks to resume paused HMRC
-status checks for a specific tax-year rollover. It requires both Write and Submit
-permissions. With Read, use `get_tax_year_rollover` to review the current stage,
+status checks for a specific tax-year rollover. It requires Write permission.
+With Read, use `get_tax_year_rollover` to review the current stage,
 attempt and version. Without Read, use established IDs and a reviewed version.
 A status question alone does not authorize recovery.
 
 Only `polling_paused` on the final FPS or new-year EPS can be resumed this way.
 `resume_polling` in `available_actions` is a state hint, not OAuth permission or
-user approval. An active worker claim, inactive payroll agreement or payroll
+user approval. An active worker claim, lack of filing coverage or payroll
 suspension blocks the action. Do not use it for rejected, confirmed not-sent or
 uncertain submissions, reconciliation pauses, or an EPS awaiting dispatch.
 

@@ -13,9 +13,9 @@ alone permits resuming when the exact run and reviewed version are known.
 version and access when called.
 
 Business admins and payroll operators, including practice members, may resume
-polling. The payroll agreement must be active, no applicable business or
-practice payroll suspension may be active, and no worker may currently own
-the run. Explain failures without changing billing or payroll state to bypass
+polling while the agreement covers filing, including any remaining period after
+cancellation. A billing suspension or an active worker claim blocks resumption.
+Explain failures without changing billing or payroll state to bypass
 them. For other pause states, follow
 [reconciliation guidance](reconciliation.md).
 

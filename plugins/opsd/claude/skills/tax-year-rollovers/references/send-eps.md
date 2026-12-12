@@ -7,7 +7,7 @@ state; it is not OAuth permission or approval. Do not use this flow for an EPS
 attempt that is rejected, confirmed not sent, pending or uncertain, or for an
 EPS preparation failure. Those need the appropriate retry or recovery action.
 
-The tool requires both Write and Submit permissions. With Read, review the
+The tool requires Write permission. With Read, review the
 rollover and its saved Employment Allowance decision. Without Read, use
 established business, scheme and rollover IDs and a reviewed version. Explain
 that approval sends the new-year EPS, without resending the final FPS. EPS

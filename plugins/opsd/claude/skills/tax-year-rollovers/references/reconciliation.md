@@ -2,7 +2,7 @@
 
 Use `create_tax_year_rollover_reconciliation_link` when the user asks to recover
 an uncertain final FPS or new-year EPS submission using Government Gateway
-credentials. It requires both Write and Submit permissions. With Read, inspect
+credentials. It requires Write permission. With Read, inspect
 `get_tax_year_rollover` and its history first. Without Read, use established IDs
 and a reviewed version. A status question alone does not authorize recovery.
 
@@ -14,8 +14,8 @@ it does not resend that attempt, but FPS recovery can create the EPS attempt.
 
 The reviewed attempt must be `credentials_required`, `reconciliation_paused` or
 `needs_attention`. `resume_reconciliation` in `available_actions` is a state hint,
-not user approval or OAuth permission. Active processing, an inactive payroll
-agreement or payroll suspension blocks recovery. Do not use this for a rejected
+not user approval or OAuth permission. Active processing, lack of filing
+coverage or payroll suspension blocks recovery. Do not use this for a rejected
 or confirmed not-sent attempt, paused polling, or an EPS awaiting dispatch.
 
 Call with `business_id`, `paye_scheme_id`, the exact `rollover_id` and reviewed

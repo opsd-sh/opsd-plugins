@@ -16,8 +16,8 @@ are also rejected. The run's `available_actions` can indicate reopening is
 available, but the server rechecks eligibility and the version when called.
 
 Business admins and payroll operators, including practice members, may reopen
-runs. The payroll agreement must be active, no applicable business or practice
-payroll suspension may be active, and no worker may currently own the run.
+runs while the agreement covers filing, including any remaining period after
+cancellation. A billing suspension or an active worker claim blocks reopening.
 Explain any failure without changing billing or payroll state to bypass it.
 
 Reopening preserves the run's saved payments and overrides rather than copying

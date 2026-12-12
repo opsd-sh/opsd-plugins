@@ -21,8 +21,8 @@ recovery process. Draft, accepted and already cancelled runs are rejected.
 rechecks eligibility and the version when called.
 
 Business admins and payroll operators, including practice members, may cancel
-runs. The payroll agreement must be active, no applicable business or practice
-payroll suspension may be active, and no worker may currently own the run.
+runs while the agreement covers filing, including any remaining period after
+cancellation. A billing suspension or an active worker claim blocks the action.
 Explain failures without changing billing or payroll state to bypass them.
 
 Cancellation records the user's decision and advances the run version. It

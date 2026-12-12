@@ -66,7 +66,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(mcp["mcpServers"]["opsd"]["url"], "https://api.opsd.sh/mcp")
             self.assertEqual(
                 mcp["mcpServers"]["opsd"]["scopes"],
-                ["api:read", "api:write", "hmrc:submit"],
+                ["api:read", "api:write"],
             )
             manifest = json.loads(archive.read(".codex-plugin/plugin.json"))
             self.assertEqual(manifest["mcpServers"], "./.mcp.json")
@@ -109,7 +109,7 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(mcp["mcpServers"]["opsd-test"]["url"], config["mcp_url"])
         self.assertEqual(
             mcp["mcpServers"]["opsd-test"]["scopes"],
-            ["api:read", "api:write", "hmrc:submit"],
+            ["api:read", "api:write"],
         )
         with ZipFile(self.output / "opsd-test.zip") as archive:
             self.assertEqual(json.loads(archive.read(".mcp.json")), mcp)
@@ -178,7 +178,7 @@ class PackageTests(unittest.TestCase):
                     mcp = json.loads(archive.read(".mcp.json"))
                     self.assertEqual(mcp["mcpServers"], {name: {
                         "type": "http", "url": url,
-                        "oauth": {"scopes": "api:read api:write hmrc:submit"},
+                        "oauth": {"scopes": "api:read api:write"},
                     }})
                     if name == "opsd":
                         self.assertEqual(mcp, packager.read_json(self.source / ".mcp.json"))

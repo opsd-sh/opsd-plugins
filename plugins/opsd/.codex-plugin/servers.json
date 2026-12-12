@@ -3,7 +3,7 @@
     "opsd": {
       "type": "http",
       "url": "https://api.opsd.sh/mcp",
-      "scopes": ["api:read", "api:write", "hmrc:submit"]
+      "scopes": ["api:read", "api:write"]
     }
   }
 }

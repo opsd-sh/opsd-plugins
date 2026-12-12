@@ -6,15 +6,29 @@ description: Create, edit or discard payroll drafts, reopen or cancel eligible r
 Use the Opsd connection and business selected by the user or established in the
 conversation. If needed, resolve the business with the [business discovery skill](../businesses/SKILL.md),
 including practice clients. Draft creation, edits, deletion, reopening,
-cancellation, resuming polling and reconciliation links require `api:write`; the read tools require `api:read`.
-Write alone permits these operations when the required IDs and inputs are known.
-Creating a submission or retry link requires `hmrc:submit`; it does not require Read or
-Write when the business ID, run ID and reviewed version are already known.
+cancellation and resuming polling require `api:write`. Lookups and previews
+require `api:read`. Run records include a `web_url` that opens Payroll runs.
+The operator signs in and uses their own business access to file in the web app.
 
 Businesses and practice clients can create, edit, preview and discard drafts
 before enabling payroll or after cancelling it. Proceed with draft work without
-checking billing status or asking the user to add a payment method. An active,
-unsuspended payroll agreement is required when the user confirms finalization.
+checking billing status or asking the user to add a payment method.
+
+When asked whether a particular pay run can be filed, use the current
+`filing_access` returned for that run. With Read permission, use
+`get_payroll_run` to check it. Payroll operators and admins can both do this,
+including for practice clients.
+
+| `agreement_covers_filing` | `suspended` | What to tell the operator |
+| --- | --- | --- |
+| true | false | Billing allows filing, including during any remaining access after cancellation. Continue with the run’s normal submission or recovery checks. |
+| true | true | The agreement covers filing. The payer’s admin needs to resolve the suspension. |
+| false | false | Filing needs a payroll subscription for this business. For a practice client, its practice admin enables payroll for that client. |
+| false | true | Both the suspension and the missing filing coverage need the payer’s admin to act. |
+
+If current filing access is unavailable, direct the operator to the pay run
+in the web app to check it. A question about filing does not authorize
+starting or restarting a subscription.
 
 For one payslip, call `download_payslip` with the business ID, payroll run ID and
 employment ID. It requires `api:read` and an HMRC-accepted run. If the user names
@@ -57,22 +71,15 @@ To stop an eligible finalized or reopened run, read [cancellation guidance](refe
 before calling `cancel_payroll_run`. It retains the run and its history and cannot
 withdraw or undo an accepted HMRC submission.
 
-To finalize and submit a draft or reopened run, read
-[submission guidance](references/submission.md) before calling
-`create_payroll_run_submission_link`. The user enters HMRC credentials and
-confirms on the returned Opsd page. Never ask for or enter those credentials
-in chat or tool calls. Creating or opening the link does not submit payroll.
+For a submission, follow the [submission guidance](references/submission.md).
+Share the run’s `web_url`. The operator reviews the current figures and enters
+their Government Gateway credentials in Opsd. Never request those credentials
+in chat, pass them to a tool or enter them on the operator’s behalf.
 
-To retry the same frozen revision after rejection or confirmation it was not sent,
-read [retry guidance](references/retry.md) before calling
-`create_payroll_run_retry_link`. The user reviews and confirms the retry in the
-browser. Retry preserves the frozen inputs; use reopening for corrections.
-
-To resume reconciliation of an uncertain submission, read
-[reconciliation guidance](references/reconciliation.md) before calling
-`create_payroll_run_reconciliation_link`. The user enters the original sender’s
-password in the browser. This resumes checks on the same attempt without
-sending payroll again. Write is required; Submit is not required.
+For a rejected attempt or one confirmed not sent, follow the
+[retry guidance](references/retry.md). If Opserver is checking whether HMRC
+received the submission, follow the [receipt-check guidance](references/reconciliation.md).
+All three flows open the same pay run.
 
 To resume paused status checks for an existing submission, read
 [polling recovery guidance](references/polling-recovery.md) before calling
@@ -149,9 +156,8 @@ credentials.
 
 Keep failures separate from empty results. A not-found error can mean a missing
 or inaccessible business, or a run absent from the supplied business. Explain
-which lookup failed and label any partial results. For insufficient scope, ask
-the user to reconnect with the permission required by that operation: Write for
-creation, edits, deletion, reopening, cancellation, resuming polling and
-reconciliation links, or Read
-for lookups and previews, or Submit to HMRC for submission or retry links.
+which lookup failed and label any partial results. For insufficient scope, explain which permission is needed for the requested
+tool. Read covers lookups and previews. Write covers draft changes, reopening,
+cancellation and resuming polling. A previously returned pay-run URL remains
+usable in the browser with the operator's own access.
 For authentication failure, ask them to reconnect the same Opsd connection.

@@ -7,6 +7,11 @@ Use the selected Opsd connection. Resolve the business and, for a practice
 client, its owning practice using the [businesses skill](../businesses/SKILL.md)
 when needed. Use returned public IDs.
 
+For “Can I file this pay run?”, use the run’s current `filing_access` as
+described in the [payroll skill](../payroll/SKILL.md). Payroll operators can
+read it without billing admin access. Use the agreement lookups below when
+the user needs subscription details, such as the date filing access ends.
+
 - For a standalone business, call `get_business_payroll_subscription` with
   `business_id`. It requires direct business admin membership.
 - For a practice client, call `get_practice_business_payroll` with both
@@ -46,8 +51,8 @@ To start or end a payroll agreement, read the
 `subscribe_business_to_payroll`, `cancel_business_payroll_subscription`,
 `enable_practice_business_payroll` or `disable_practice_business_payroll`.
 These require `api:write`, the relevant admin role and a reviewed
-`expected_version`. Starting incurs monthly fees; stopping takes effect
-immediately. Practice actions change only the named client's agreement; the
+`expected_version`. Starting incurs monthly fees. Cancellation stops renewal.
+Practice actions change only the named client's agreement; the
 practice remains the payer and its suspension is shared across clients.
 
 Interpret payroll agreement status using the appropriate vocabulary:
@@ -56,7 +61,7 @@ Interpret payroll agreement status using the appropriate vocabulary:
 | --- | --- | --- |
 | `never_subscribed` | `never_enabled` | No payroll agreement has been recorded. |
 | `subscribed` | `enabled` | A payroll agreement is active. |
-| `cancelled` | `disabled` | The latest agreement has ended. |
+| `cancelled` | `disabled` | Renewal has stopped. Check `filing_access_until` for remaining filing access. |
 
 Standalone dates are `subscribed_at` and, after cancellation, `cancelled_at`.
 Practice client dates are `enabled_at` and, after disabling, `disabled_at`.
@@ -64,12 +69,13 @@ A replacement agreement has its own start date; these tools return the current
 or latest agreement, not a complete history. `subscription_version` identifies
 the saved agreement decision state, not a payroll run version or a tax year.
 
-Always inspect `suspension` separately. A non-null value records an active
-billing restriction and its `suspended_at` timestamp, even if the agreement
-has been cancelled or payroll disabled. An active agreement with a suspension
-cannot finalize new payroll. Clearing a suspension does not restart an ended
-agreement. A null value means no active billing suspension is recorded; it does
-not establish that every condition for running or submitting payroll is met.
+For a cancelled or disabled agreement, `filing_access_until` is an exclusive
+UTC cutoff. Filing is covered before that instant. If a fresh agreement
+lookup omits the cutoff or returns null, filing coverage has ended. The
+cutoff applies to when the operator files, regardless of the run’s payday.
+Check `suspension` separately. A non-null value blocks filing even before
+the cutoff. If the suspension is lifted in time, the operator can file for
+the remainder of that period without resubscribing.
 
 Practice suspension is shared across its clients, while enablement is recorded
 for each client separately. Name the practice and client when reporting a

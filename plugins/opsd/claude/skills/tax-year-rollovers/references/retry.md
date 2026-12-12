@@ -6,7 +6,7 @@ rejected or confirmed not sent, with a `retry` available action. Pending or
 uncertain outcomes need status checks or reconciliation first. A preparation
 failure without an EPS attempt does not qualify for this flow.
 
-Require both Write and Submit. With Read, review the same rollover's current
+This requires Write permission. With Read, review the same rollover's current
 version, stage, attempt outcome and saved decisions. Without Read, use established
 business, scheme and rollover IDs and a reviewed version. The tool takes
 `business_id`, `paye_scheme_id`, `rollover_id` and `expected_version`. Creating or
