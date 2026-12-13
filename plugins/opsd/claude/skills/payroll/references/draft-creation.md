@@ -32,8 +32,8 @@ For a requested override to an included payment, follow the
 
 A new draft starts with the final director payment decision unanswered. For a
 regular AL payday before tax month 12, establish the operator’s decision when
-annual reassessment has yet to start. A £0 entry can still require an adjustment
-or FPS reporting. Keep it in the draft unless exclusion is appropriate.
+annual reassessment has yet to start. An entry with zero pay can still require
+an adjustment or FPS reporting. Keep it in the draft unless exclusion is appropriate.
 
 Report the returned run ID, payment date, draft status and employment count.
 The response is a summary, not a calculation. Use `get_payroll_run` for saved
@@ -42,8 +42,8 @@ request and Read permission is available. Creating the draft does not calculate,
 finalize, submit to HMRC or establish that employees have been paid.
 
 Each successful call creates a new draft, even for the same schedule and date.
-Do not retry automatically after a timeout or other uncertain outcome. With
-Read permission, use `list_payroll_runs` and `get_payroll_run` to investigate.
+If you’re unsure whether the draft was created, do not retry automatically.
+With Read permission, use `list_payroll_runs` and `get_payroll_run` to investigate.
 A matching date alone does not identify this attempt. If the outcome remains
 uncertain, explain the possible duplicate and ask before creating another draft.
 

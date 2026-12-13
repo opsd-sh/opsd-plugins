@@ -5,11 +5,13 @@ It requires `api:write`; Read and existing practice membership are not required.
 For a business owned by an existing practice, use `create_practice_business`.
 An unsuccessful lookup alone does not authorize creating either record.
 
-Obtain the practice display `name` and `hmrc_reporting.name`, the agent name
-used for HMRC reporting. They are separate fields and may differ. Do not infer
-the reporting name from the display name unless the user says to use the same
-name. Display names allow 1–120 characters after trimming; reporting names
-allow 1–35 characters and must satisfy HMRC's character restrictions.
+Obtain the practice’s display name and the agent name used for HMRC reporting.
+Put the display name in the top-level `name` field and the agent name in the
+`name` field inside `hmrc_reporting`. Use the same name for both only if the
+user confirms it.
+
+Display names allow 1–120 characters after trimming. Reporting names allow
+1–35 characters and must satisfy HMRC's character restrictions.
 
 The minimum arguments are:
 
