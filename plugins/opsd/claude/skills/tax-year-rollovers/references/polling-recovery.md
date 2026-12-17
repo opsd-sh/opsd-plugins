@@ -1,9 +1,8 @@
 # Resume rollover status polling
 
 Use `resume_tax_year_rollover_polling` when the user asks to resume paused HMRC
-status checks for a specific tax-year rollover. It requires Write permission.
-With Read, use `get_tax_year_rollover` to review the current stage,
-attempt and version. Without Read, use established IDs and a reviewed version.
+status checks for a specific tax-year rollover. It requires Read and Write.
+Use `get_tax_year_rollover` to review the current stage, attempt and version.
 A status question alone does not authorize recovery.
 
 Only `polling_paused` on the final FPS or new-year EPS can be resumed this way.
@@ -18,7 +17,7 @@ HMRC's saved retry delay. It does not create or resend a submission, change the
 saved rollover decisions or require Government Gateway credentials.
 
 The response normally shows `pending`; that is not acceptance or completion.
-With Read, check the same rollover later to report progress. Final FPS acceptance
+Check the same rollover later to report progress. Final FPS acceptance
 can leave the rollover waiting for credentials to send the new-year EPS; use
 the [EPS submission flow](send-eps.md) for an explicit request to continue. EPS
 acceptance completes the rollover and applies its saved next-year settings.

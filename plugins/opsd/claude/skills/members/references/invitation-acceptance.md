@@ -2,7 +2,7 @@
 
 Use `accept_business_invitation` or `accept_practice_invitation` when the user
 asks to join through that invitation. Each takes only `invitation_id` and
-requires `api:write`. Existing membership and admin privileges are not needed.
+requires both `api:read` and `api:write`. No existing membership or admin role is needed.
 The recipient is the connected account; the target and offered role come from
 the invitation. Do not supply an email, user ID, business/practice ID or role
 as additional arguments, or try to accept on another recipient's behalf.
@@ -10,8 +10,7 @@ as additional arguments, or try to accept on another recipient's behalf.
 When needed, use the corresponding received invitation list with Read
 permission to identify the intended business or practice, inviter and offered
 role. Ask if several invitations fit. A request to list invitations does not
-authorize accepting them. Write alone is sufficient when the invitation is
-already identified and the user has asked to accept it.
+authorize accepting them.
 
 Business roles are `admin` or `payroll_operator`; practice roles are `admin`
 or `member`. Acceptance uses the offered role, without changing it. A practice

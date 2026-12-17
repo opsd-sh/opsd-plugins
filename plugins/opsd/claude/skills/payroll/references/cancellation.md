@@ -8,10 +8,9 @@ from HMRC, undo accepted payroll, reverse employee payments, end employment or
 cancel the payroll agreement.
 
 Supply `business_id`, `payroll_run_id` and the reviewed `expected_version` from
-the run's returned details. With Read permission, use `get_payroll_run` and
+the run's returned details. Cancellation requires Read and Write. Use `get_payroll_run` and
 `get_payroll_run_history` to resolve the intended run and understand its state.
-Write alone permits cancellation when the exact run and reviewed version are
-known. Do not guess a version or request HMRC credentials.
+Do not guess a version or request HMRC credentials.
 
 The run must be `finalized` or `reopened`, and every submission attempt must be
 rejected or confirmed not sent. A rejected latest attempt does not make earlier
@@ -41,7 +40,7 @@ continues independently and does not withdraw a submission.
 
 A version conflict requires reviewing the current state. Do not silently fetch
 a new version and retry; establish that cancellation still matches the user's
-intent. After an uncertain outcome, inspect the same run and its history when
-Read permission is available. A repeat call returns a conflict, including when
-already cancelled, so a conflict alone does not prove the first call succeeded.
+intent. After an uncertain outcome, inspect the same run and its history.
+A repeat call returns a conflict even if the run is already cancelled.
+A conflict alone does not prove that the first call succeeded.
 A retry of an uncertain call must keep the same run ID and original reviewed version.

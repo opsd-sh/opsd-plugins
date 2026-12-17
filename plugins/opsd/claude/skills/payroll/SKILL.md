@@ -5,9 +5,10 @@ description: Create, edit or discard payroll drafts, reopen or cancel eligible r
 
 Use the Opsd connection and business selected by the user or established in the
 conversation. If needed, resolve the business with the [business discovery skill](../businesses/SKILL.md),
-including practice clients. Draft creation, edits, deletion, reopening,
-cancellation and resuming polling require `api:write`. Lookups and previews
-require `api:read`. Run records include a `web_url` that opens Payroll runs.
+including practice clients. Lookups and previews require `api:read`. Editing
+payments, changing inclusion, setting the late-reporting reason and discarding
+a draft require `api:write`. Creating, reopening or cancelling a run and
+resuming polling require both. Run records include a `web_url` that opens Payroll runs.
 The operator signs in and uses their own business access to file in the web app.
 
 Businesses and practice clients can create, edit, preview and discard drafts
@@ -156,8 +157,7 @@ credentials.
 
 Keep failures separate from empty results. A not-found error can mean a missing
 or inaccessible business, or a run absent from the supplied business. Explain
-which lookup failed and label any partial results. For insufficient scope, explain which permission is needed for the requested
-tool. Read covers lookups and previews. Write covers draft changes, reopening,
-cancellation and resuming polling. A previously returned pay-run URL remains
+which lookup failed and label any partial results. For insufficient scope,
+explain which permissions the tool requires. A previously returned pay-run URL remains
 usable in the browser with the operator's own access.
 For authentication failure, ask them to reconnect the same Opsd connection.

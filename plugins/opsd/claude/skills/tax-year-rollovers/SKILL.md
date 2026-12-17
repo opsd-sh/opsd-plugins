@@ -6,10 +6,9 @@ description: Find a PAYE scheme's tax-year rollovers and inspect final FPS and n
 Use the Opsd connection and business selected by the user or established in the
 conversation. Resolve an unclear business with the [business discovery skill](../businesses/SKILL.md),
 including practice clients, and select its PAYE scheme with the [payroll setup skill](../payroll-setup/SKILL.md).
-The three lookup tools require `api:read`. Cancelling a rollover, resuming
-paused status checks and creating year-end approval links require `api:write`.
-Write alone is sufficient when the IDs and reviewed version (or scheme
-generation for a new start) are already known. The operator reviews the
+Lookups require `api:read`. Creating year-end approval links requires
+`api:write`. Cancelling a rollover and resuming paused status checks
+require both permissions. The operator reviews the
 filing and enters Government Gateway credentials directly in Opsd.
 
 - Call `list_tax_year_rollovers` with `business_id` and `paye_scheme_id` to find
@@ -72,5 +71,5 @@ out recovery actions for a status lookup.
 Keep failed lookups distinct from empty lists and label partial results. A
 not-found error can mean a missing or inaccessible business, or mismatched
 scheme and rollover IDs. For insufficient scope, ask the user to reconnect with
-Read for lookups or Write for approval links, polling recovery and cancellation.
+Read for lookups, Write for approval links or both for polling and cancellation.
 For authentication failure, reconnect the same Opsd connection.

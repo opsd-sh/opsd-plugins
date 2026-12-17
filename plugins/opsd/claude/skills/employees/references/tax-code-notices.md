@@ -7,9 +7,9 @@ or verify their origin. If several notices conflict, establish which one the
 user intends to apply.
 
 Business admins and payroll operators can apply notices, including practice
-members. This requires `api:write`. If the business ID, employment ID and
-notice details are known, no preliminary Read lookup is needed. Check which
-employment the user means, as an employee can have multiple jobs.
+members. This requires both `api:read` and `api:write`. If the business ID,
+employment ID and notice details are known, no preliminary lookup is needed.
+Check which employment the user means, as an employee can have multiple jobs.
 
 Supply `business_id`, `employment_id` and a required `tax_code_notice` object:
 

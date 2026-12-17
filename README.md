@@ -194,7 +194,10 @@ an HMRC rejection. Signed-in production testing is pending a production user.
 - `get_business_billing_status` and `get_practice_billing_status` check the current default payment method at Stripe.
 - `list_business_payment_methods` and `list_practice_payment_methods` read live saved methods and safe card summaries.
 - `set_business_default_payment_method` and `set_practice_default_payment_method` select an attached payment method as the payer’s invoice default, requiring the relevant admin role.
-- `create_paye_scheme` records a PAYE scheme and its initial tax-year settings within a business.
+- `create_paye_scheme` records a limited company’s PAYE scheme and initial tax-year settings.
+  For sole traders the plugin directs you to Add PAYE scheme in the Opsd webapp.
+  Enter a personal Self Assessment UTR only there. The plugin can help set up
+  the pay schedule once the scheme is saved.
 - `create_pay_schedule` creates a monthly schedule under a scheme in that business.
 - `list_paye_schemes` lists a business's PAYE schemes and recorded settings.
 - `list_pay_schedules` lists its schedules, frequencies and PAYE scheme IDs.
@@ -317,9 +320,10 @@ final FPS can automatically send the new-year EPS. EPS acceptance completes
 the rollover and applies its saved next-year settings.
 
 The plugin requests Read data (`api:read`) and Change data (`api:write`).
-Users can grant either permission or both. Lookups require Read. Payroll
-changes, year-end approval links and resuming paused status checks require
-Write. Operators approve filings in the web app using their own session.
+Users can grant either permission or both. Lookups require Read. Creating
+employees and requesting year-end approval links require Write. Operations
+that change and return existing data, such as updating employees or reopening
+pay runs, require both. Operators approve filings in the web app.
 Opserver also checks the user’s membership and role.
 
 The listing's Read and Write capabilities describe the available tools; the

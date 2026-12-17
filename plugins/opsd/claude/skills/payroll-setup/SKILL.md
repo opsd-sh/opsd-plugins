@@ -13,8 +13,10 @@ the [business discovery skill](../businesses/SKILL.md) to resolve it, including
 practice clients. A known business ID can go directly to the business tools.
 
 - Call `list_paye_schemes` with `business_id` to inspect schemes. Results include
-  each scheme's public ID, name, employer reference, accounts office reference,
-  optional company UTR, recorded tax-year settings and rollover generation.
+  each scheme's public ID, name, employer type, employer reference, accounts
+  office reference, optional company UTR, tax-year settings and rollover
+  generation. The result also includes `add_scheme_url` for that business,
+  even when the scheme list is empty. Personal UTRs are excluded.
 - Call `list_pay_schedules` with the same `business_id` to inspect schedules.
   Each schedule has its own ID, name, frequency and `paye_scheme_id`. To show
   schedules for one scheme, filter the returned records by that scheme's ID.
@@ -36,11 +38,24 @@ can create schemes and schedules, including users with access through a practice
 A known business or scheme ID needs no preliminary lookup, but a schedule's
 scheme must belong to the selected business.
 
-- Call `create_paye_scheme` with `business_id`, `name`, `employer_reference`,
-  `accounts_office_reference`, `tax_year_start` and `employment_allowance`.
-  Use the user's actual HMRC references. `company_utr` is optional: supply it
-  when provided, otherwise omit it or pass null. The supported start year is
-  currently `2026` for 2026–27. The allowance choice must be explicitly
+Before creating a scheme, establish whether the employer is a limited company
+or a sole trader. Ask if unclear. Never ask for, repeat or pass a personal
+Self Assessment UTR in chat or tool arguments.
+
+- For a sole trader, use the webapp even if the UTR is unknown. With Read
+  permission, share the `add_scheme_url` returned by `list_paye_schemes` for
+  the selected business. Otherwise direct the user to PAYE schemes and then
+  Add PAYE scheme in that business. Ask them to choose Sole trader and enter
+  their Self Assessment UTR privately there if they have one. Once saved,
+  identify the scheme using `list_paye_schemes` or the ID the user supplies
+  before setting up the requested schedule.
+- For a limited company only, call `create_paye_scheme` with `business_id`,
+  `name`, `employer_reference`, `accounts_office_reference`, `tax_year_start`
+  and `employment_allowance`.
+  Use the user's actual HMRC references. Supply `company_utr` only when the
+  company’s Corporation Tax UTR is provided. Otherwise omit it or pass null.
+  The supported start year is `2026` for 2026–27. The allowance choice must be
+  explicitly
   `claiming` or `not_claiming`; ask for missing required information instead of
   guessing the references, tax year or eligibility decision. This records an
   existing HMRC registration locally, without registering an employer with HMRC
@@ -54,6 +69,12 @@ scheme must belong to the selected business.
 Both operations leave payroll subscriptions and HMRC submissions unchanged.
 Report what was created using the returned IDs. If the scheme succeeds but
 schedule creation fails, report that partial result and retain the scheme ID.
+
+If the employer receives a UTR later, ask the user to open the existing scheme
+under PAYE schemes in the webapp and choose Edit PAYE scheme. Outside an active
+tax-year rollover, the user can add, correct or clear the UTR until it appears
+in a finalised payroll revision or rollover. For sole traders, `company_utr`
+is always null, even when a Self Assessment UTR is recorded.
 
 An employer reference is unique within a business. A conflict from
 `create_paye_scheme` does not update the existing scheme or prove its settings

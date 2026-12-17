@@ -6,15 +6,22 @@ description: Find, create and update employees and employments in Opsd. Use for 
 Use the Opsd connection and business selected by the user or established in the
 conversation. If the business is unclear, use the [business discovery skill](../businesses/SKILL.md),
 including practice clients. Keep operations on that connection and business.
-Lookups require `api:read`. Creating, editing and deleting records require `api:write`.
-Write alone is sufficient when the business, employee and requested details are
-known; a preliminary lookup is not required.
+Lookups require `api:read`. Creating employees or employments and discarding
+unused employments require `api:write`. Updating an employee or employment,
+amending an import and applying a tax-code notice require both permissions.
 
 An employee is a person on the business's payroll, not an application user or
 business member. An employment links that employee to a PAYE scheme and pay
 schedule and holds payroll settings. One employee can have several employments,
 including more than one under the same scheme. Employee and employment IDs are
 different and cannot be used interchangeably.
+
+A sole trader’s PAYE scheme is for their employees. Leave the owner off their
+own payroll. Director’s National Insurance is unavailable on such a scheme,
+including when importing an employment or changing an existing one. If this
+matters and the employer type is unclear, check `employer_type` using
+`list_paye_schemes` with Read permission or ask the user. Do not infer
+ownership from the user’s access to the business.
 
 - For a known employee ID, call `get_employee` with `business_id` and
   `employee_id`. To find someone by name, call `list_employees` with only
@@ -66,12 +73,14 @@ employee's first FPS or Opsd confirmed it was never sent, the operator can
 reopen the run and correct a detail such as a mistyped surname. The original
 revision keeps the name it used.
 
-Identity edits and changes to an existing NI number are blocked while any of the
-employee's payments is in a finalised or accepted run, or if any of their
-employments has imported payroll history. A missing NI number can still be added
-unless another restriction applies. Explain conflicts without changing other
-records to bypass them. Employee maintenance does not change employment settings,
-recalculate a run or submit anything to HMRC.
+Names, date of birth, sex, address, title and passport number are locked while
+any of the employee's payments is in a finalised or accepted run, or if any of
+their employments has imported payroll history. The NI number can be added,
+corrected or cleared unless a finalised or accepted pay run uses that number
+for the employee. Tax-year closing temporarily blocks employee edits.
+Explain conflicts without changing other records to bypass them. Employee
+maintenance does not change employment settings, recalculate a run or submit
+anything to HMRC.
 
 For employment creation, read [employment onboarding](references/employment-creation.md).
 `create_employment` links an existing employee to a scheme and schedule, records
@@ -92,7 +101,7 @@ Any finalised payment for that employment permanently blocks deletion.
 
 For a received HMRC notice, read [tax-code notices](references/tax-code-notices.md).
 `apply_employment_tax_code_notice` records the supplied notice separately from
-starter evidence. It requires Write; it does not fetch notices or submit to HMRC.
+starter evidence. It does not fetch notices or submit to HMRC.
 
 Money fields are integer pence. `monthly_gross_pay_pence` is a stored default,
 not a calculated payment. `previous_employment` amounts apply to the returned
@@ -107,6 +116,6 @@ may have no employments. A not-found error can mean a missing or inaccessible
 business, or a record that is absent from the supplied business. Do not search
 another business or connection to work around that error. If a tool fails or
 is unavailable, identify the gap and label any partial results. For insufficient
-scope, explain whether the operation needs Read or Write and ask the user to
+scope, explain whether the operation needs Read, Write or both. Ask the user to
 reconnect with the missing permission. For authentication failure, ask them to
 reconnect the same Opsd connection.

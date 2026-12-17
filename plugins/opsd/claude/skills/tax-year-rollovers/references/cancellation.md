@@ -2,9 +2,8 @@
 
 Use `cancel_tax_year_rollover` only when the user asks to cancel a specific
 rollover. Confirm the business, PAYE scheme and source and destination tax years.
-With Read permission, use `get_tax_year_rollover` and, if needed, its history to
-review the named rollover. With Write alone, proceed only when its IDs and
-reviewed version are already established.
+Cancellation requires Read and Write. Use `get_tax_year_rollover` and, if
+needed, its history to review the named rollover and confirm its version.
 
 Cancellation is available while the final FPS has only rejected or confirmed
 not-sent attempts, before any accepted final FPS or EPS attempt. Uncertain HMRC

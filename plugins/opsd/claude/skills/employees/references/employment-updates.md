@@ -1,8 +1,8 @@
 # Employment updates
 
 Use `update_employment` for requested changes to an existing job's payroll
-settings. It requires `api:write` and is available to business admins and payroll
-operators, including practice members. Known business and employment IDs need
+settings. Business admins and payroll operators, including practice members,
+need both `api:read` and `api:write`. Known business and employment IDs need
 no preliminary Read lookup. Use the employment ID, not the employee ID; a person
 can have several jobs, so resolve ambiguity before editing.
 

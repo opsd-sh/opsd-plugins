@@ -23,8 +23,8 @@ business or practice. An offered role is not an existing membership.
 To join through a received invitation, read the
 [acceptance guide](references/invitation-acceptance.md) before calling
 `accept_business_invitation` or `accept_practice_invitation`. Both require
-`api:write` and an invitation addressed to the connected account; existing
-membership or an admin role is not required. Acceptance grants the stored
+`api:read`, `api:write` and an invitation addressed to the connected account.
+No existing membership or admin role is required. Acceptance grants the stored
 offered role. A practice invitation covers all its client businesses.
 
 To turn down a received invitation, read the
@@ -96,7 +96,7 @@ not remove existing membership or recall an email.
 Keep failed lookups separate from empty results. A not-found response may mean
 missing or inaccessible; a forbidden response requires the appropriate admin
 role for member management, member lookups and outgoing invitations.
-Reconnect with the missing Read or Write permission for insufficient scope;
-this cannot grant a missing admin role. For authentication failures, reconnect
+For insufficient scope, reconnect with the permissions required by the
+operation. Reconnecting cannot grant a missing admin role. For authentication failures, reconnect
 the selected Opsd connection. If a lookup fails, identify the gap in any
 combined results.

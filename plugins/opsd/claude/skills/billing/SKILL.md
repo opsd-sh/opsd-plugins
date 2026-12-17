@@ -50,8 +50,9 @@ To start or end a payroll agreement, read the
 [subscription guide](references/payroll-subscription.md) before calling
 `subscribe_business_to_payroll`, `cancel_business_payroll_subscription`,
 `enable_practice_business_payroll` or `disable_practice_business_payroll`.
-These require `api:write`, the relevant admin role and a reviewed
-`expected_version`. Starting incurs monthly fees. Cancellation stops renewal.
+All four require `api:write`, the relevant admin role and a reviewed
+`expected_version`. Starting or restarting payroll also requires `api:read`
+and incurs monthly fees. Cancellation stops renewal.
 Practice actions change only the named client's agreement; the
 practice remains the payer and its suspension is shared across clients.
 
@@ -143,8 +144,7 @@ Treat failures separately from status values. Not found may mean a missing or
 inaccessible business or practice, a business outside the supplied practice,
 or an invoice outside the supplied payer. Use local invoice UUIDs from invoice
 listings, not provider IDs.
-Forbidden requires the appropriate admin role. For insufficient scope, reconnect
-with the required Read or Write permission; reconnecting cannot grant a missing
-admin role. For an authentication failure, reconnect the selected Opsd
+For insufficient scope, reconnect with the permissions required by the
+operation. Reconnecting cannot grant a missing admin role. For an authentication failure, reconnect the selected Opsd
 connection. Identify failed lookups when reporting several businesses rather
 than implying complete results.

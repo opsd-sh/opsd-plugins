@@ -13,14 +13,15 @@ agreement. They do not enable or disable every client, remove membership or
 change the practice's payment setup. Identify both practice and client when
 explaining the intended action; the practice pays the client's charges.
 
-All four actions require Write permission. Use the reviewed
-`subscription_version` for that business as `expected_version`. Read current
-agreement and suspension using `get_business_payroll_subscription` for a
-standalone business or `get_practice_business_payroll` for a practice client
-when needed. Those lookups require Read permission. Write alone suffices when
-the current target, decision and reviewed version are already known. Versions
-belong to individual business agreements, not the whole practice. Do not use
-a payroll run version, infer a version from dates or calculate the next value.
+All four actions require Write permission. Starting or restarting payroll
+also requires Read. Write alone suffices for cancellation when the target,
+decision and reviewed version are already known.
+
+Use the reviewed `subscription_version` for that business as `expected_version`.
+For agreement and suspension details, use `get_business_payroll_subscription`
+for a standalone business or `get_practice_business_payroll` for a practice
+client. Each client has its own agreement version. Do not use a payroll run
+version, infer a version from dates or calculate the next value.
 
 Before starting or enabling, explain the billing commitment and establish that
 the user intends to activate payroll for this business. Any active,

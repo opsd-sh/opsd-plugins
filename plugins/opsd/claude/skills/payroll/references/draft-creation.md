@@ -3,9 +3,9 @@
 Use `create_payroll_run` when the user asks to create a draft. Supply all four
 arguments: `business_id`, `paye_scheme_id`, `pay_schedule_id` and `payment_date`.
 The scheme must belong to the business and the schedule to that scheme. Use
-known IDs directly; resolve ambiguous names with the payroll setup tools when
-Read permission is available. Business admins and payroll operators, including
-practice members, can create drafts.
+known IDs directly or resolve ambiguous names with the payroll setup tools.
+Business admins and payroll operators, including practice members, need
+both Read and Write to create a draft.
 
 Use the actual payment date established by the user, in `YYYY-MM-DD` format.
 Do not default it to today or move it to bypass a validation failure. Creation
@@ -38,12 +38,12 @@ an adjustment or FPS reporting. Keep it in the draft unless exclusion is appropr
 Report the returned run ID, payment date, draft status and employment count.
 The response is a summary, not a calculation. Use `get_payroll_run` for saved
 payments or `preview_payroll_run` for a calculation when needed for the user's
-request and Read permission is available. Creating the draft does not calculate,
+request. Creating the draft does not calculate,
 finalize, submit to HMRC or establish that employees have been paid.
 
 Each successful call creates a new draft, even for the same schedule and date.
 If you’re unsure whether the draft was created, do not retry automatically.
-With Read permission, use `list_payroll_runs` and `get_payroll_run` to investigate.
+Use `list_payroll_runs` and `get_payroll_run` to investigate.
 A matching date alone does not identify this attempt. If the outcome remains
 uncertain, explain the possible duplicate and ask before creating another draft.
 

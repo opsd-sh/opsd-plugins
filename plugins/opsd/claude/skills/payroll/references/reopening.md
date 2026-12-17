@@ -2,9 +2,9 @@
 
 Use `reopen_payroll_run` when the user intends to edit an eligible finalized run.
 Supply `business_id`, `payroll_run_id` and the reviewed `expected_version` from
-the run's returned details. With Read permission, use `get_payroll_run` and
+the run's returned details. Reopening requires Read and Write. Use `get_payroll_run` and
 `get_payroll_run_history` to understand its current state and earlier attempts.
-Use known IDs and versions directly; Write alone permits reopening. Do not guess
+Use known IDs and reviewed versions directly. Do not guess
 the version or request HMRC credentials.
 
 The run must be `finalized`, and every submission attempt must be rejected or
@@ -31,7 +31,7 @@ The response contains the resulting run details. Report its state and version.
 For `status: reopened`, the response includes saved payment inputs and
 `calculation: null`. The retained revision ID refers to history, not a fresh
 calculation of the reopened inputs. Use
-`preview_payroll_run` for a live preview when Read permission is available.
+`preview_payroll_run` for a live preview.
 Follow the payment or inclusion guidance for requested edits. Reopened runs
 cannot be discarded. Retrying would send the same frozen revision again;
 reopening allows corrections before a later finalization creates a new revision.
@@ -43,7 +43,6 @@ same frozen revision without corrections, follow [retry guidance](retry.md).
 A version conflict requires reviewing the current state. Do not silently fetch
 a new version and retry; establish that reopening still matches the user's
 intended correction. After an uncertain outcome, inspect the same run and its
-history when Read permission is available. A repeat call is rejected, including
-when already reopened. Do not infer success from a conflict alone or automatically
+history. A repeat call is rejected even when the run is already reopened. Do not infer success from a conflict alone or automatically
 repeat a later edit. A retry of an uncertain call must keep the same run ID and
 original reviewed version.
