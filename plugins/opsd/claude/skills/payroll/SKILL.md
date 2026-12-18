@@ -28,8 +28,9 @@ including for practice clients.
 | false | true | Both the suspension and the missing filing coverage need the payer’s admin to act. |
 
 If current filing access is unavailable, direct the operator to the pay run
-in the web app to check it. A question about filing does not authorize
-starting or restarting a subscription.
+in the web app to check it. For questions about subscriptions, suspensions
+or payment setup, use the [billing skill](../billing/SKILL.md). Billing is
+read-only here. Do not provide links to billing, subscription or payment pages.
 
 For one payslip, call `download_payslip` with the business ID, payroll run ID and
 employment ID. It requires `api:read` and an HMRC-accepted run. If the user names

@@ -74,6 +74,12 @@ def write_mcp_config(plugin, source, config):
     mcp = read_json(source)
     server = mcp["mcpServers"].pop("opsd")
     server["url"] = config["mcp_url"]
+    # Opsd serves OAuth and MCP on the same origin in each environment.
+    if "com.openai" in server.get("extensions", {}):
+        auth = server["extensions"]["com.openai"]["auth"]
+        endpoint = urlsplit(server["url"])
+        for field in ("authorizationUrl", "tokenUrl"):
+            auth[field] = endpoint._replace(path=urlsplit(auth[field]).path).geturl()
     mcp["mcpServers"][config["name"]] = server
     write_json(plugin / ".mcp.json", mcp)
 

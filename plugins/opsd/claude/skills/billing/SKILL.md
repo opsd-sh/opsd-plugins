@@ -1,6 +1,6 @@
 ---
 name: billing
-description: Manage standalone payroll subscriptions and practice-client payroll enablement, select saved payment defaults, and inspect Opsd billing and invoices. Use for payroll access, billing status, charge breakdowns and payment preferences, not payroll calculations.
+description: Check payroll subscriptions, suspensions, billing setup and invoices. Explain filing access and charges for a business or practice.
 ---
 
 Use the selected Opsd connection. Resolve the business and, for a practice
@@ -26,37 +26,30 @@ the user needs subscription details, such as the date filing access ends.
   same practice ID and the invoice's `id` as `invoice_id`. Both require practice
   admin membership. These are consolidated practice invoices; identify a
   client's charges using each line's `business_id`.
-- To check whether a standalone business has a default payment method, call
-  `get_business_billing_status` with `business_id`. If details of its saved
-  methods are needed, call `list_business_payment_methods` with the same ID.
-  Both require direct business admin membership.
-- For the practice's shared payment setup, use `get_practice_billing_status`
-  or `list_practice_payment_methods` with `practice_id`. Both require practice
-  admin membership. Payment setup belongs to the practice, not each client.
+- To check whether a default payment method is saved, use
+  `get_business_billing_status` with `business_id` for a standalone business or
+  `get_practice_billing_status` with `practice_id` for a practice. Each requires
+  admin membership of the payer. A practice pays for all its clients.
 
-These ten read tools require `api:read`. The business operational role from
-`get_business` does not identify whether access is direct or through a practice. Use the
-practice tool for known practice clients, even when that role is `admin`.
+All billing tools are read-only and require `api:read`. The role returned by
+`get_business` does not identify whether access is direct or through a
+practice. Use the practice tool for known clients, even when that role is `admin`.
 When the owning practice is unknown, match the business ID against clients
 returned by `list_practice_businesses` for the user's practices.
 
-To change the default payment method, read the
-[default selection guide](references/default-payment-method.md) before calling
-`set_business_default_payment_method` or `set_practice_default_payment_method`.
-These require `api:write` and the relevant admin role. Practice selection changes
-the shared payer's billing preference, not an individual client's setup.
+## Subscription and payment changes
 
-To start or end a payroll agreement, read the
-[subscription guide](references/payroll-subscription.md) before calling
-`subscribe_business_to_payroll`, `cancel_business_payroll_subscription`,
-`enable_practice_business_payroll` or `disable_practice_business_payroll`.
-All four require `api:write`, the relevant admin role and a reviewed
-`expected_version`. Starting or restarting payroll also requires `api:read`
-and incurs monthly fees. Cancellation stops renewal.
-Practice actions change only the named client's agreement; the
-practice remains the payer and its suspension is shared across clients.
+If the user asks to change a subscription or payment method, explain that
+billing is read-only here. A business admin manages billing for a standalone
+business in the Opsd web app. A practice admin manages client subscriptions
+and the practice’s shared payment setup there.
 
-Interpret payroll agreement status using the appropriate vocabulary:
+Explain any filing restriction without promoting a plan or providing links
+to billing, subscription or payment pages. Never request or repeat card or
+bank details in chat. If the user asks whether a change took effect, check
+the relevant status again.
+
+## Understand the billing status
 
 | Standalone business | Practice client | Meaning |
 | --- | --- | --- |
@@ -115,9 +108,9 @@ clients. Do not treat one client's charges as the whole practice invoice.
 
 Invoice reads remain available without an active payroll agreement, including
 after cancellation or during suspension. Invoice tools use saved local state;
-billing-status and payment-method reads instead contact Stripe live. These reads
-do not take payment, change agreements or payment setup, download PDFs, or
-report a live outstanding balance. Do not request payment or HMRC credentials.
+billing status checks contact Stripe live. These reads do not take payment,
+change agreements or payment setup, retrieve PDFs or report a live outstanding
+balance. Do not request payment or HMRC credentials.
 
 `payment_method_saved` means Stripe currently records a default payment method.
 False can mean no default or missing/pending customer setup; it does not prove
@@ -125,19 +118,7 @@ there are no attached methods. True does not establish that payroll is enabled,
 unsuspended or guaranteed to collect successfully. Check the agreement only
 when the user's question also requires payroll service status.
 
-Payment-method lists include IDs, types, the current `is_default` marker and,
-for cards, brand, last four digits and expiry. `card: null` means a non-card
-method, not missing payment setup. These reads expose the customer's invoice
-default; they do not select a method or change existing invoices.
-
-For payment-method pagination, pass `next_starting_after` as `starting_after`
-with the same payer ID until null. `limit` defaults to 25 and allows 1 to 100.
-This cursor is a returned payment-method ID, unlike an invoice month or offset.
-The default may be on a later page. Methods and defaults can change between
-reads, so a listing is not a frozen snapshot. If a cursor becomes invalid,
-check the payer and restart from the first page once; report a repeated failure.
-An empty successful list includes missing or pending customer setup. A provider
-failure is an error, not an empty list or a false billing status; explain the
+A provider failure leaves the current billing setup unknown. Explain the
 returned problem and any indicated retry delay.
 
 Treat failures separately from status values. Not found may mean a missing or

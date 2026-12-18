@@ -1,22 +1,21 @@
 ---
 name: payroll-setup
-description: Inspect or create PAYE schemes and pay schedules in Opsd, and read or replace practice HMRC reporting details. Use for payroll setup and selection.
+description: Find PAYE schemes, guide scheme setup in the Opsd web app, create or find pay schedules, and read or replace practice HMRC reporting details.
 ---
 
 Use the Opsd connection selected by the user or established in the conversation.
-The three lookup tools require `api:read`; creation and reporting replacement
-require `api:write`. Write alone permits those operations when the necessary
-inputs are known. Reporting replacement also requires practice admin membership.
+Lookups require `api:read`. Creating a pay schedule and replacing practice
+reporting details require `api:write`. Reporting replacement also requires
+practice admin membership.
 
 For business payroll setup, use the selected business. If it is unclear, use
 the [business discovery skill](../businesses/SKILL.md) to resolve it, including
 practice clients. A known business ID can go directly to the business tools.
 
 - Call `list_paye_schemes` with `business_id` to inspect schemes. Results include
-  each scheme's public ID, name, employer type, employer reference, accounts
-  office reference, optional company UTR, tax-year settings and rollover
-  generation. The result also includes `add_scheme_url` for that business,
-  even when the scheme list is empty. Personal UTRs are excluded.
+  each scheme's Opsd ID, name, employer type, tax-year settings, rollover
+  generation and `web_url`. The result also includes `add_scheme_url` for that
+  business, even when the scheme list is empty.
 - Call `list_pay_schedules` with the same `business_id` to inspect schedules.
   Each schedule has its own ID, name, frequency and `paye_scheme_id`. To show
   schedules for one scheme, filter the returned records by that scheme's ID.
@@ -25,62 +24,51 @@ practice clients. A known business ID can go directly to the business tools.
 Use returned IDs to link schedules to schemes. Names may be repeated across
 schemes, so a schedule name alone need not identify the intended schedule.
 Match the user's requested scheme and schedule within the selected business.
-If several candidates fit, show their names, scheme references and IDs and ask
-which to use. Call only the listings needed to answer the request.
+If several candidates fit, show their names and Opsd IDs and ask which to use.
+If the user needs to check HMRC references, share each matching scheme's
+`web_url` so they can compare them privately. They can choose
+**Copy reference for your AI assistant** on the correct scheme to share
+the Opsd business and scheme IDs.
 
 Report null tax-year settings as unconfigured; do not fill them from today's
 date. Employment Allowance is the recorded choice, not evidence of eligibility
 or an accepted HMRC submission. A schedule's frequency does not specify a pay
 date. These listings do not establish that payroll is ready to submit.
 
-Create setup only when requested. Both business admins and payroll operators
-can create schemes and schedules, including users with access through a practice.
-A known business or scheme ID needs no preliminary lookup, but a schedule's
-scheme must belong to the selected business.
+## Add or change a PAYE scheme
 
-Before creating a scheme, establish whether the employer is a limited company
-or a sole trader. Ask if unclear. Never ask for, repeat or pass a personal
-Self Assessment UTR in chat or tool arguments.
+For limited companies and sole traders, the user creates and manages schemes
+in the Opsd web app. Never ask for, repeat or send employer PAYE references,
+Accounts Office references or Unique Taxpayer References (UTRs) through chat
+or tools. The scheme list omits these values, so it cannot establish whether
+a company or personal UTR is saved.
 
-- For a sole trader, use the webapp even if the UTR is unknown. With Read
-  permission, share the `add_scheme_url` returned by `list_paye_schemes` for
-  the selected business. Otherwise direct the user to PAYE schemes and then
-  Add PAYE scheme in that business. Ask them to choose Sole trader and enter
-  their Self Assessment UTR privately there if they have one. Once saved,
-  identify the scheme using `list_paye_schemes` or the ID the user supplies
-  before setting up the requested schedule.
-- For a limited company only, call `create_paye_scheme` with `business_id`,
-  `name`, `employer_reference`, `accounts_office_reference`, `tax_year_start`
-  and `employment_allowance`.
-  Use the user's actual HMRC references. Supply `company_utr` only when the
-  company’s Corporation Tax UTR is provided. Otherwise omit it or pass null.
-  The supported start year is `2026` for 2026–27. The allowance choice must be
-  explicitly
-  `claiming` or `not_claiming`; ask for missing required information instead of
-  guessing the references, tax year or eligibility decision. This records an
-  existing HMRC registration locally, without registering an employer with HMRC
-  or submitting an Employment Allowance claim. It creates no pay schedule.
-- Call `create_pay_schedule` with `business_id`, `paye_scheme_id`, `name` and
-  `frequency`. Currently only `monthly` is supported; do not substitute monthly
-  for a requested unsupported frequency. When a requested workflow creates both
-  records, use the ID returned by successful scheme creation for the schedule.
-  A schedule groups employments; it does not set a pay date or create a pay run.
+1. If the user needs a new scheme, check for an existing match in the selected
+   business when Read is available. Share `add_scheme_url` from that business's
+   results. Without Read, direct them to **PAYE schemes** and **Add PAYE scheme**.
+2. Ask the user to choose the employer type, enter the HMRC references and any
+   applicable UTR privately, and record their Employment Allowance decision.
+   Saving a scheme records an existing registration in Opsd. It does not
+   register the employer or send a claim to HMRC.
+3. Once they have saved the scheme, use `list_paye_schemes` again to find its
+   ID. With Write alone, ask them to choose **Copy reference for your AI assistant**
+   on the scheme page and paste the copied Opsd link into chat. Use the
+   business and scheme IDs in the link without opening it. Check that the
+   business matches the selected business before creating the schedule.
+   Confirm ambiguous matches before continuing.
 
-Both operations leave payroll subscriptions and HMRC submissions unchanged.
-Report what was created using the returned IDs. If the scheme succeeds but
-schedule creation fails, report that partial result and retain the scheme ID.
+For an existing scheme, including a UTR received later, share that scheme's
+`web_url` or direct the user to the scheme under **PAYE schemes**. The web app
+shows which fields can still be edited and whether deletion is available.
+A link opens a page. It does not change the scheme.
 
-If the employer receives a UTR later, ask the user to open the existing scheme
-under PAYE schemes in the webapp and choose Edit PAYE scheme. Outside an active
-tax-year rollover, the user can add, correct or clear the UTR until it appears
-in a finalised payroll revision or rollover. For sole traders, `company_utr`
-is always null, even when a Self Assessment UTR is recorded.
+## Create a pay schedule
 
-An employer reference is unique within a business. A conflict from
-`create_paye_scheme` does not update the existing scheme or prove its settings
-match the request. If Read permission is available, inspect `list_paye_schemes`
-to identify the existing record and compare its settings. Do not change the
-reference merely to bypass a conflict.
+When requested, call `create_pay_schedule` with `business_id`, `paye_scheme_id`,
+`name` and `frequency`. The scheme must belong to the selected business.
+Only `monthly` is supported. Ask before substituting it for another frequency.
+A schedule groups employments and leaves pay dates and payroll runs unchanged.
+Report the new schedule's ID. If creation fails, keep the saved scheme ID.
 
 Schedule names are not unique: repeating a successful creation call creates
 another schedule. After a timeout, connection failure or internal error with an
@@ -88,6 +76,8 @@ uncertain outcome, do not automatically retry creation. Use the relevant listing
 when Read permission is available to help check what happened; a matching name
 alone is not proof of success. Explain unresolved uncertainty and ask before
 another attempt. A clear validation rejection can be corrected before retrying.
+
+## Practice reporting details
 
 For a practice's HMRC agent reporting identity, call `get_practice_hmrc_reporting`
 with `practice_id`. Resolve a practice name with `list_practices` when needed.

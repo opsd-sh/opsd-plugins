@@ -23,42 +23,61 @@ matters and the employer type is unclear, check `employer_type` using
 `list_paye_schemes` with Read permission or ask the user. Do not infer
 ownership from the user’s access to the business.
 
-- For a known employee ID, call `get_employee` with `business_id` and
-  `employee_id`. To find someone by name, call `list_employees` with only
-  `business_id` and match their forenames and surname locally.
-- For a known employment ID, call `get_employment` with `business_id` and
-  `employment_id`. To find an employee's employments, call `list_employments`
-  with only `business_id` and filter the returned records by `employee_id`.
-  This listing has no employee, scheme or schedule filter arguments.
+- To find someone by name, call `list_employees` with only `business_id`.
+  Match their `forenames` and `surname` locally. Each entry also includes
+  the employee's Opsd `id` and `web_url`.
+- Call `get_employee` with `business_id` and `employee_id` only when the
+  request needs that person's details, such as their address or date of
+  birth. Use a known employee ID directly for employment lookups.
+- To find an employee's employments, call `list_employments` with only
+  `business_id` and filter by `employee_id`. Each entry contains `id`,
+  `employee_id`, `paye_scheme_id`, `pay_schedule_id` and `start_date`.
+- When the request needs pay, tax settings or starter evidence, call
+  `get_employment` with `business_id` and the selected `employment_id`.
 - To identify the scheme or schedule by name, use the [payroll setup skill](../payroll-setup/SKILL.md)
   and match `paye_scheme_id` and `pay_schedule_id` within the same business.
 
-If names or employments are ambiguous, show the matching names and IDs, with
-scheme and schedule names when available, and ask which to use. Do not assume
-the first employment is the intended one. A listed record already contains its
-details; fetch it again only when a fresh lookup is needed. Present the personal
-and payroll fields relevant to the request rather than reproducing every field.
+If several employees match, share their names and employee links and ask
+which person the user means. They can use **Copy reference for your AI assistant**
+on the employee page. Check that the copied link belongs to the selected
+business. Do not fetch personal details just to distinguish namesakes.
+
+If more than one employment fits, show the matching IDs with start dates,
+scheme and schedule names when available and ask which to use. Show only
+the fields relevant to the request.
 
 Create or update employee records when requested. Both business admins and
 payroll operators can do this, including users with access through a practice.
 
+National Insurance numbers and passport numbers are private. Never ask for,
+repeat or send them through chat or tools, even to clear a saved number. Ask
+for only the relevant starter details, without a scan of a passport or P45.
+If the user supplies a number, leave it out of tool arguments and explain
+where to enter it privately.
+
+For either number, share the employee's `web_url` returned by `create_employee`,
+`get_employee`, `list_employees` or `update_employee`. The user signs in and
+edits the number on the employee page. If the link is unavailable, direct
+them to **Employees** in the selected business and then to that employee.
+The tools omit both numbers, so their absence in a response says nothing
+about whether they are saved. NI categories and NI calculation methods are
+separate employment settings that the assistant can still manage.
+
 - `create_employee` requires `business_id`, `forenames` as an ordered list,
   `surname`, `date_of_birth` in YYYY-MM-DD format, `sex` for HMRC (M or F), and
   `address`. Ask for missing required details; do not infer sex from a name or
-  title. Optional `title`, `passport_number` and `national_insurance_number`
-  can be omitted or null when not supplied. Provide a passport number if it was
-  collected during right-to-work checks, as text preserving any leading zeros.
-  Do not invent a National Insurance number when it is unknown.
+  title. The `title` field is optional. A successful creation returns the
+  same summary as `list_employees`.
 - An address has `type` equal to `uk`, `foreign` or `lines`, with two to four
   `lines`. UK addresses also need `postcode`; foreign addresses need `country`
   as a name. The `lines` form has neither. Use the user's actual address and
   report validation problems rather than inventing replacement details.
 - `update_employee` requires `business_id`, `employee_id` and at least one
   detail to update. Send only requested changes. Omission preserves every
-  field. Null clears only `title`, `passport_number` and
-  `national_insurance_number`; it leaves other fields unchanged. `forenames`
+  field. Null clears only `title` and leaves other fields unchanged. `forenames`
   replaces the full list and `address` replaces the whole address, so collect
-  the complete replacement when either is being changed.
+  the complete replacement when either is being changed. A successful update
+  returns the same summary as `list_employees`, even when other details changed.
 
 `create_employee` does not detect duplicate people or create an employment. Each
 successful call creates another employee, even with identical details. After
@@ -73,11 +92,11 @@ employee's first FPS or Opsd confirmed it was never sent, the operator can
 reopen the run and correct a detail such as a mistyped surname. The original
 revision keeps the name it used.
 
-Names, date of birth, sex, address, title and passport number are locked while
-any of the employee's payments is in a finalised or accepted run, or if any of
-their employments has imported payroll history. The NI number can be added,
-corrected or cleared unless a finalised or accepted pay run uses that number
-for the employee. Tax-year closing temporarily blocks employee edits.
+Changes to names, date of birth, sex, address and title are locked while
+any of the employee's payments is in a finalised or accepted run, or if any
+of their employments has imported payroll history. Tax-year closing temporarily
+blocks employee edits. The employee page explains any restrictions on editing
+private numbers.
 Explain conflicts without changing other records to bypass them. Employee
 maintenance does not change employment settings, recalculate a run or submit
 anything to HMRC.

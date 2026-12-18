@@ -54,7 +54,7 @@ Start a new Codex chat after installing.
 .agents/plugins/marketplace.json                Codex marketplace catalogue
 .claude-plugin/marketplace.json                 Claude marketplace catalogue
 plugins/opsd/.codex-plugin/plugin.json          Codex plugin manifest
-plugins/opsd/.codex-plugin/servers.json         Codex MCP connection and OAuth scopes
+plugins/opsd/.codex-plugin/servers.json         OpenAI MCP connection, OAuth scopes and client settings
 plugins/opsd/claude/.claude-plugin/plugin.json  Claude plugin manifest
 plugins/opsd/claude/.mcp.json                   Claude MCP connection and OAuth scopes
 plugins/opsd/claude/skills/                     Shared skills and their reference files
@@ -184,34 +184,25 @@ an HMRC rejection. Signed-in production testing is pending a production user.
 - `list_business_invitations` and `list_practice_invitations` list pending,
   unexpired invitations received by the connected account.
 - `get_business_payroll_subscription` reads a standalone business's payroll agreement and suspension.
-- `subscribe_business_to_payroll` starts or restarts a standalone payroll agreement after checking the reviewed version and payment setup.
-- `cancel_business_payroll_subscription` stops renewal for a standalone business. If this month’s base fee applies, filing stays covered until the next UTC month starts.
 - `get_practice_business_payroll` reads a practice client's payroll enablement and shared suspension.
-- `enable_practice_business_payroll` starts or restarts payroll for one client after checking its reviewed version, owning practice and practice payment setup.
-- `disable_practice_business_payroll` stops renewal for one practice client. The same filing cutoff applies when that client incurred the monthly base fee.
 - `list_business_invoices` and `list_practice_invoices` page through saved invoice summaries.
 - `list_business_invoice_lines` and `list_practice_invoice_lines` page through saved charges by business.
-- `get_business_billing_status` and `get_practice_billing_status` check the current default payment method at Stripe.
-- `list_business_payment_methods` and `list_practice_payment_methods` read live saved methods and safe card summaries.
-- `set_business_default_payment_method` and `set_practice_default_payment_method` select an attached payment method as the payer’s invoice default, requiring the relevant admin role.
-- `create_paye_scheme` records a limited company’s PAYE scheme and initial tax-year settings.
-  For sole traders the plugin directs you to Add PAYE scheme in the Opsd webapp.
-  Enter a personal Self Assessment UTR only there. The plugin can help set up
-  the pay schedule once the scheme is saved.
+- `get_business_billing_status` and `get_practice_billing_status` return only whether a default payment method is saved.
 - `create_pay_schedule` creates a monthly schedule under a scheme in that business.
-- `list_paye_schemes` lists a business's PAYE schemes and recorded settings.
+- `list_paye_schemes` lists schemes by name and Opsd ID, shows recorded tax-year settings and links to the web app to add or manage schemes. It omits employer PAYE references, Accounts Office references and UTRs.
 - `list_pay_schedules` lists its schedules, frequencies and PAYE scheme IDs.
-- `create_employee` creates a person’s record within a business.
-- `update_employee` changes personal details while preserving payroll-history restrictions.
-- `list_employees` and `get_employee` return employee personal details.
+- `create_employee` creates a person’s record within a business and returns their name, Opsd employee ID and web app link.
+- `update_employee` changes personal details subject to payroll-history restrictions and returns the same summary as `list_employees`.
+- `list_employees` returns only names, Opsd employee IDs and web app links.
+- `get_employee` returns personal details and a web app link for one employee. All employee tools exclude National Insurance and passport numbers.
 - `create_employment` links an employee to a scheme and schedule and resolves initial tax settings from supplied starter evidence.
 - `update_employment` changes payroll defaults or starter evidence while preserving payroll-history and tax-code-notice restrictions.
 - `discard_employment` deletes an unused employment and its opening balances after removal from all drafts and before its first finalised payment.
 - `get_employment_payroll_import` reads the saved external payroll figures.
 - `amend_employment_payroll_import` corrects them before the first finalised payroll for the employment.
 - `apply_employment_tax_code_notice` records a received notice without replacing starter evidence or saved payroll history.
-- `list_employments` and `get_employment` return linked employment records and
-  stored payroll settings.
+- `list_employments` returns employment, employee, scheme and schedule IDs and the start date.
+- `get_employment` returns one employment's payroll settings and starter evidence.
 - `create_payroll_run` creates a draft and copies the schedule’s eligible employments and payment defaults.
 - `update_payroll_run_payment` changes gross pay, working-hours band or the AL director’s final-payment decision on an included draft payment.
 - `include_payroll_run_employment` adds an employment with current payment defaults, preserving an existing payment when already included.
@@ -262,20 +253,15 @@ guard, self-demotion, practice-wide access and uncertain outcomes. Removal
 guidance covers self-removal, retained accounts and records, independent
 memberships, and the risk of retrying after a user rejoins.
 
-The billing skill distinguishes payroll agreement status from billing suspension,
-and standalone subscriptions from practice client enablement. It also explains
-invoice pagination, saved payment statuses and client charge breakdowns. Four
-additional tools read payment setup live from Stripe, and two select a saved
-method as the payer’s default. Four tools start or end standalone and practice
-client payroll agreements. All sixteen billing tools require the relevant
-admin role. Guidance covers monthly fees, filing access after cancellation,
-reviewed decision versions, client ownership, shared practice billing and
-uncertain provider outcomes. Payment methods, agreement
-status and suspension remain separate facts.
+The billing skill explains agreement status, suspension, remaining filing
+access, invoices and client charges. All eight billing tools require Read
+permission and the relevant admin role. Admins manage subscriptions and
+payment methods separately in the web app. The plugin does not provide
+links to billing, subscription or payment pages.
 
-The payroll-setup skill helps select or create schemes and schedules within the
-chosen business, using IDs to match schedules to their schemes. It explains
-required settings, duplicate employer references and uncertain creation outcomes.
+The payroll-setup skill helps users find PAYE schemes and create monthly
+schedules, using IDs to match schedules to their schemes. It directs users to
+the Opsd web app to add or edit schemes and enter company or personal UTRs.
 It also covers practice HMRC reporting details, which any practice member can read
 and admins can replace. Replacement guidance explains field clearing and how to
 preserve unchanged details during a partial change.
@@ -283,7 +269,8 @@ preserve unchanged details during a partial change.
 The employees skill distinguishes people from their employments, matches them
 by ID and helps interpret stored settings without calculating payroll. It also
 guides employee creation and personal-detail updates, including field clearing,
-duplicate creation and payroll-history restrictions. Employment onboarding
+duplicate creation and payroll-history restrictions. Users manage National
+Insurance and passport numbers on the employee page in Opsd. Employment onboarding
 guidance covers explicit loan declarations, P45/checklist evidence and the
 server-resolved initial tax treatment. Employment update guidance covers partial
 edits, stored defaults and restrictions after payroll or an HMRC notice. Notice
@@ -326,9 +313,15 @@ that change and return existing data, such as updating employees or reopening
 pay runs, require both. Operators approve filings in the web app.
 Opserver also checks the user’s membership and role.
 
-The listing's Read and Write capabilities describe the available tools; the
-token's granted scopes determine which operations it can perform. OAuth endpoints
-and CIMD support are discovered from Opserver; credentials are not packaged.
+The listing's Read and Write capabilities describe the available tools. The
+token's granted scopes determine which operations it can perform.
+
+For OpenAI directory review, the `interface` in `.codex-plugin/plugin.json`
+contains the website, support, privacy and terms links. The packaged
+`.mcp.json` declares the OAuth endpoints and Client ID Metadata Document
+(CIMD) mode under `extensions["com.openai"].auth` on the server entry.
+The build uses the configured MCP origin for both OAuth endpoints so
+development builds sign in to development. No credentials are packaged.
 
 Version 0.1.6 includes guidance on payroll preparation, HMRC submission and
 recovery, practice clients, membership and billing. Starter prompts use the

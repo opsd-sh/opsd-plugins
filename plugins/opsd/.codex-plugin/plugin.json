@@ -15,6 +15,10 @@
     "developerName": "Opsd",
     "category": "Productivity",
     "capabilities": ["Read", "Write"],
+    "websiteURL": "https://www.opsd.sh/",
+    "supportURL": "https://docs.opsd.sh/install-plugin/#check-the-connection",
+    "privacyPolicyURL": "https://www.opsd.sh/privacy",
+    "termsOfServiceURL": "https://www.opsd.sh/terms",
     "defaultPrompt": [
       "Use Opsd to help me prepare this month's payroll.",
       "Use Opsd to show the latest payroll run for a practice client.",

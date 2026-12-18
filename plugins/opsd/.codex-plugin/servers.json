@@ -3,7 +3,17 @@
     "opsd": {
       "type": "http",
       "url": "https://api.opsd.sh/mcp",
-      "scopes": ["api:read", "api:write"]
+      "scopes": ["api:read", "api:write"],
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://api.opsd.sh/oauth/authorize",
+            "tokenUrl": "https://api.opsd.sh/oauth/token",
+            "client": { "mode": "cimd" }
+          }
+        }
+      }
     }
   }
 }

@@ -87,6 +87,26 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(entry["source"], {"source": "local", "path": "./plugins/opsd"})
         self.assertEqual(entry["name"], manifest["name"])
 
+    def test_openai_directory_links_and_oauth(self):
+        packager.build(self.config, self.output)
+        with ZipFile(self.output / "opsd.zip") as archive:
+            interface = json.loads(archive.read(".codex-plugin/plugin.json"))["interface"]
+            server = json.loads(archive.read(".mcp.json"))["mcpServers"]["opsd"]
+        expected_links = {
+            "websiteURL": "https://www.opsd.sh/",
+            "supportURL": "https://docs.opsd.sh/install-plugin/#check-the-connection",
+            "privacyPolicyURL": "https://www.opsd.sh/privacy",
+            "termsOfServiceURL": "https://www.opsd.sh/terms",
+        }
+        for field, url in expected_links.items():
+            self.assertEqual(interface[field], url)
+        self.assertEqual(server["extensions"]["com.openai"]["auth"], {
+            "type": "oauth",
+            "authorizationUrl": "https://api.opsd.sh/oauth/authorize",
+            "tokenUrl": "https://api.opsd.sh/oauth/token",
+            "client": {"mode": "cimd"},
+        })
+
     def test_environment_changes_identity_without_changing_shared_files(self):
         template_path = self.codex_source / ".codex-plugin/plugin.json"
         template = packager.read_json(template_path)
@@ -111,6 +131,10 @@ class PackageTests(unittest.TestCase):
             mcp["mcpServers"]["opsd-test"]["scopes"],
             ["api:read", "api:write"],
         )
+        auth = mcp["mcpServers"]["opsd-test"]["extensions"]["com.openai"]["auth"]
+        self.assertEqual(auth["authorizationUrl"], "https://test.example.com/oauth/authorize")
+        self.assertEqual(auth["tokenUrl"], "https://test.example.com/oauth/token")
+        self.assertEqual(auth["client"], {"mode": "cimd"})
         with ZipFile(self.output / "opsd-test.zip") as archive:
             self.assertEqual(json.loads(archive.read(".mcp.json")), mcp)
 
